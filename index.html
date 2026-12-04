@@ -1,0 +1,781 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Río Manso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#111211; --bg2:#181918; --card:#1e1f1d; --line:#2e2f2c;
+  --ink:#ece6dc; --muted:#9d978c; --wood:#c8955a; --wood2:#e0b47e; --river:#7fb3ac;
+  --paper:#f3efe6; --pink:#1f1e1c;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.01em;margin:0}
+a{color:var(--wood2)}
+.wrap{max-width:1160px;margin:0 auto;padding:0 24px}
+nav{position:sticky;top:0;z-index:20;background:rgba(17,18,17,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:22px;align-items:center;height:54px;overflow-x:auto;white-space:nowrap}
+nav b{font-family:Archivo;font-weight:800;letter-spacing:.08em;font-size:13px;margin-right:12px}
+nav a{color:var(--muted);text-decoration:none;font-size:13px}
+nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr;max-width:900px;gap:48px;align-items:center;padding:72px 0 64px}
+.eyebrow{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--wood)}
+.hero h1{font-size:clamp(44px,7vw,92px);font-weight:800;line-height:.95;margin:14px 0 22px}
+.hero h1 span{color:var(--wood)}
+.hero p.lead{font-size:19px;color:#cfc8bc;max-width:560px}
+.hero figure{margin:0;border-radius:6px;overflow:hidden;position:relative;aspect-ratio:3/4.2}
+.hero figure img{width:100%;height:100%;object-fit:cover;display:block}
+.hero figcaption{position:absolute;left:0;right:0;bottom:0;padding:14px 16px;font-size:12px;color:#ddd;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:6px;overflow:hidden;margin-top:34px}
+.kpi{background:var(--bg2);padding:16px}
+.kpi b{display:block;font-family:Archivo;font-size:26px;font-weight:700}
+.kpi span{font-size:12px;color:var(--muted)}
+
+section{padding:72px 0;border-top:1px solid var(--line)}
+.sh{display:flex;align-items:baseline;gap:18px;margin-bottom:30px}
+.sh .n{font-family:Archivo;color:var(--wood);font-size:14px;font-weight:700}
+.sh h2{font-size:clamp(28px,4vw,42px);font-weight:800}
+.sub{color:var(--muted);max-width:720px;margin:-14px 0 30px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:22px}
+.card h3{font-size:17px;margin-bottom:8px}
+.card p,.card li{color:#cbc4b8;font-size:15px}
+.card ul{padding-left:18px;margin:8px 0 0}
+.tag{display:inline-block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--wood);margin-bottom:8px}
+
+/* program diagram */
+.prog{display:grid;grid-template-columns:5fr 1.7fr 3.3fr;grid-template-rows:auto auto;gap:6px;margin-top:8px}
+.prog div{border-radius:4px;padding:14px;font-size:13px;min-height:84px}
+.prog small{display:block;opacity:.75}
+.p-void{background:repeating-linear-gradient(135deg,#232421 0 8px,#1b1c1a 8px 16px);border:1px dashed #4a4a44;color:var(--muted)}
+.p-mezz{background:#7a5a37;grid-column:2/4}
+.p-liv{background:#a77a47}
+.p-bano{background:#5d6f6b}
+.p-dorm{background:#8e6a40}
+.prog .lab{grid-column:1/4;min-height:0;padding:0;font-size:11px;color:var(--muted);letter-spacing:.14em;text-transform:uppercase}
+
+/* refs */
+.refs{display:grid;grid-template-columns:1.1fr 1fr 1fr;grid-template-rows:220px 220px;gap:12px}
+.refs figure{margin:0;border-radius:6px;overflow:hidden;position:relative;background:#000}
+.refs img{width:100%;height:100%;object-fit:cover;display:block}
+.refs figcaption{position:absolute;left:10px;bottom:10px;font-size:11px;background:rgba(0,0,0,.6);padding:3px 8px;border-radius:3px}
+.refs .tall{grid-row:1/3}
+.sketches{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sketches img{width:100%;border-radius:6px;display:block}
+
+/* plans */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tabs button,.vbtn{font:500 13px Inter;background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 14px;border-radius:999px;cursor:pointer}
+.tabs button.on,.vbtn.on{background:var(--wood);color:#1a120a;border-color:var(--wood)}
+.sheet{background:var(--paper);border-radius:6px;padding:18px;color:#1f1e1c}
+.sheet svg{width:100%;height:auto;display:block}
+.sheet svg[hidden]{display:none}
+.sheet .cap{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:#6b655c;border-top:1px solid #d8d1c3;margin-top:10px;padding-top:10px;flex-wrap:wrap}
+.sheet .cap b{color:#1f1e1c;font-family:Archivo;letter-spacing:.06em}
+.plan .wall{fill:#1f1e1c}
+.plan .win{fill:#f3efe6;stroke:#1f1e1c;stroke-width:.015}
+.plan .glass{stroke:#3f7890;stroke-width:.035}
+.plan .furn{fill:none;stroke:#6b655c;stroke-width:.018}
+.plan .furnf{fill:#e6ddcc;stroke:#6b655c;stroke-width:.018}
+.plan .wood{fill:#dcb98d;stroke:#8a6440;stroke-width:.016}
+.plan .woodc{fill:#c9955d;stroke:#6e4c2c;stroke-width:.016}
+.plan .door{fill:none;stroke:#1f1e1c;stroke-width:.02}
+.plan .arc{fill:none;stroke:#1f1e1c;stroke-width:.012;stroke-dasharray:.06 .05}
+.plan .dash{fill:none;stroke:#8a837a;stroke-width:.018;stroke-dasharray:.12 .08}
+.plan .ridge{stroke:#8a837a;stroke-width:.015;stroke-dasharray:.3 .08 .05 .08}
+.plan .void{fill:url(#hatch)}
+.plan .low{fill:url(#hatchL)}
+.plan .pa{fill:#efe2cc}
+.plan .rail{fill:#1f1e1c}
+.plan .deck{fill:url(#deckpat);stroke:#8a6440;stroke-width:.015}
+.plan .room{font:700 .25px Archivo,sans-serif;fill:#1f1e1c;letter-spacing:.015px}
+.plan .area{font:400 .19px Inter,sans-serif;fill:#6b655c}
+.plan .note{font:italic 400 .18px Inter,sans-serif;fill:#8a6440}
+.plan .dim{stroke:#9a5f2c;stroke-width:.012;fill:none}
+.plan .dimt{font:500 .19px Inter,sans-serif;fill:#9a5f2c}
+.plan .lvl{font:600 .2px Inter,sans-serif;fill:#1f1e1c}
+.plan .cut{fill:#1f1e1c}
+.plan .ground{fill:url(#earth)}
+.plan .chapa{fill:url(#chapapat);stroke:#000;stroke-width:.02}
+.plan .glassf{fill:url(#glassgrad);stroke:#1f1e1c;stroke-width:.05}
+.plan .mull{stroke:#1f1e1c;stroke-width:.06}
+.plan .person{fill:#9a948a}
+.plan .sec{stroke:#b5473a;stroke-width:.03;stroke-dasharray:.25 .1}
+.plan .sect{font:700 .3px Archivo;fill:#b5473a}
+.plan .tree{fill:#9bb08a;opacity:.75}
+.plan .river{fill:#8fbab4}
+.plan .cone{fill:#c8955a;opacity:.18}
+
+/* viewer */
+.viewer{position:relative;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:#000;aspect-ratio:16/9;min-height:360px}
+.viewer canvas{display:block;width:100%!important;height:100%!important}
+.vbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:14px 0}
+.vbar .sep{width:1px;height:24px;background:var(--line);margin:0 4px}
+.vhint{position:absolute;right:12px;bottom:10px;font-size:11px;color:#ddd;background:rgba(0,0,0,.45);padding:4px 10px;border-radius:999px;pointer-events:none}
+.vlabel{position:absolute;left:14px;top:12px;font:700 12px Archivo;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.6);pointer-events:none}
+.vload{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:14px}
+
+/* materials */
+.mats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.mat .sw{height:120px;border-radius:5px;margin-bottom:12px;border:1px solid var(--line)}
+.sw-chapa{background:repeating-linear-gradient(90deg,#1b1c1e 0 14px,#3a3c40 14px 18px,#0e0f10 18px 20px,#1b1c1e 20px 40px)}
+.sw-madera{background:repeating-linear-gradient(0deg,#c99a62 0 22px,#b98752 22px 23px,#d2a56d 23px 45px,#7d5530 45px 46px,#bf8f58 46px 68px,#7d5530 68px 69px)}
+.sw-carp{background:linear-gradient(135deg,#1a1a1a 0 20%,#9fc3d1 20% 80%,#1a1a1a 80%)}
+.sw-deck{background:repeating-linear-gradient(90deg,#7d6650 0 26px,#3b2f24 26px 29px)}
+.mat h3{font-size:16px;margin-bottom:4px}
+.mat p{font-size:14px;color:var(--muted);margin:0}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:700;color:var(--wood2);border-bottom:none}
+ol.steps{padding-left:20px;margin:0}
+ol.steps li{margin-bottom:10px;color:#cbc4b8}
+ol.steps b{color:var(--ink)}
+footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+
+@media (max-width:860px){
+  .hero{grid-template-columns:1fr;padding-top:40px}
+  .hero figure{aspect-ratio:4/3}
+  .grid2,.grid3,.sketches{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .mats{grid-template-columns:1fr 1fr}
+  .refs{grid-template-columns:1fr 1fr;grid-template-rows:200px 200px 200px}
+  .refs .tall{grid-row:auto;grid-column:1/3}
+  .viewer{aspect-ratio:4/3}
+  .wrap{padding:0 16px}
+}
+</style>
+</head>
+<body>
+
+<!-- patterns compartidos por los planos -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width=".25" height=".25" patternTransform="rotate(45)">
+      <rect width=".25" height=".25" fill="#f3efe6"/><line x1="0" y1="0" x2="0" y2=".25" stroke="#cfc6b5" stroke-width=".02"/>
+    </pattern>
+    <pattern id="hatchL" patternUnits="userSpaceOnUse" width=".15" height=".15" patternTransform="rotate(-45)">
+      <rect width=".15" height=".15" fill="#efe2cc"/><line x1="0" y1="0" x2="0" y2=".15" stroke="#d4bf9c" stroke-width=".015"/>
+    </pattern>
+    <pattern id="deckpat" patternUnits="userSpaceOnUse" width=".14" height="1">
+      <rect width=".14" height="1" fill="#d9bd98"/><line x1=".135" y1="0" x2=".135" y2="1" stroke="#a88660" stroke-width=".012"/>
+    </pattern>
+    <pattern id="earth" patternUnits="userSpaceOnUse" width=".3" height=".3" patternTransform="rotate(45)">
+      <rect width=".3" height=".3" fill="#e3dccd"/><line x1="0" y1="0" x2="0" y2=".3" stroke="#a89f8e" stroke-width=".02"/>
+    </pattern>
+    <pattern id="chapapat" patternUnits="userSpaceOnUse" width=".2" height="1">
+      <rect width=".2" height="1" fill="#26272a"/><rect x="0" width=".035" height="1" fill="#45474c"/><rect x=".035" width=".012" height="1" fill="#111"/>
+    </pattern>
+    <linearGradient id="glassgrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#cfe0e6"/><stop offset=".55" stop-color="#9dbdca"/><stop offset="1" stop-color="#7fa3b3"/>
+    </linearGradient>
+  </defs>
+</svg>
+
+<nav><div class="wrap">
+  <b>RÍO MANSO</b>
+  <a href="#referencias">Estilo</a><a href="#renders">Renders 3D</a><a href="#planos">Planos</a><a href="#materiales">Materiales</a><a href="#superficies">Superficies</a><a href="#concepto">Resumen</a>
+</div></nav>
+
+<header class="wrap hero">
+  <div>
+    <div class="eyebrow">Cabaña en el lote · Ideas v1 · Diciembre 2026</div>
+    <h1>Proyecto<br><span>Río Manso</span></h1>
+    <p class="lead">Una cabaña a dos aguas, con chapa negra por fuera y madera por dentro. El living tiene doble altura y un frente vidriado que mira al río. Atrás, el dormitorio, y arriba un segundo dormitorio en entrepiso abierto hacia el living.</p>
+    <div class="kpis">
+      <div class="kpi"><b>57,7 m²</b><span>planta baja</span></div>
+      <div class="kpi"><b>26,5 m²</b><span>entrepiso</span></div>
+      <div class="kpi"><b>6,65 m</b><span>altura de cumbrera</span></div>
+      <div class="kpi"><b>2 + 1</b><span>dormitorios + baño</span></div>
+    </div>
+  </div>
+</header>
+
+
+
+
+
+
+
+
+<!-- 01 REFERENCIAS -->
+<section id="referencias"><div class="wrap">
+  <div class="sh"><span class="n">01</span><h2>Estilo y referencias</h2></div>
+  <div class="refs">
+    <figure class="tall"><img src="img/ref-3.png" alt="Cabaña de chapa negra con frente vidriado y garage"><figcaption>Chapa negra + hastial vidriado + interior madera</figcaption></figure>
+    <figure><img src="img/ref-1.png" alt="Cabaña negra en el bosque"><figcaption>Volumen negro puro en el bosque</figcaption></figure>
+    <figure><img src="img/ref-2.png" alt="Frente de madera bajo alero negro"><figcaption>Frente en madera bajo alero</figcaption></figure>
+    <figure><img src="img/ref-4.png" alt="Cabañas negras con deck entre pinos"><figcaption>Deck elevado entre árboles</figcaption></figure>
+    <figure><img src="img/ref-5.png" alt="Muro de chapa negra con ventana enmarcada en madera"><figcaption>Ventanas con marco de madera</figcaption></figure>
+  </div>
+  <div class="grid3" style="margin-top:18px">
+    <div class="card"><span class="tag">Tomamos</span><p>Techo a dos aguas muy empinado y sin cambios de material entre techo y muro: todo chapa negra continua.</p></div>
+    <div class="card"><span class="tag">Tomamos</span><p>Hastial frontal vidriado de piso a cumbrera, con carpintería negra, y el interior en madera clara que se ve desde afuera.</p></div>
+    <div class="card"><span class="tag">Variante a evaluar</span><p>Retirar el frente 1 m y revestir ese hueco en madera (refs. 2 y 3). Así el vidrio queda protegido y se arma un porche cubierto.</p></div>
+  </div>
+</div></section>
+
+<!-- 02 RENDERS -->
+<section id="renders"><div class="wrap">
+  <div class="sh"><span class="n">02</span><h2>Renders 3D</h2></div>
+  <p class="sub">Modelo 3D navegable, armado con las mismas medidas de los planos. Arrastrá para girar, usá la rueda o pellizcá para hacer zoom, y elegí una vista con los botones.</p>
+  <div class="vbar" id="vbar">
+    <button class="vbtn on" data-v="ext">Exterior ¾</button>
+    <button class="vbtn" data-v="rio">Desde el río</button>
+    <button class="vbtn" data-v="living">Interior living</button>
+    <button class="vbtn" data-v="altillo">Desde el entrepiso</button>
+    <button class="vbtn" data-v="corte">Maqueta en corte</button>
+    <span class="sep"></span>
+    <button class="vbtn on" data-m="dia">Día</button>
+    <button class="vbtn" data-m="tarde">Atardecer</button>
+    <span class="sep"></span>
+    <button class="vbtn" id="snap">Descargar imagen</button>
+  </div>
+  <div class="viewer" id="viewer">
+    <div class="vload" id="vload">Cargando modelo 3D…</div>
+    <div class="vlabel" id="vlabel">Exterior ¾</div>
+    <div class="vhint">arrastrar · girar &nbsp;|&nbsp; rueda · zoom</div>
+  </div>
+</div></section>
+
+<!-- 03 PLANOS -->
+<section id="planos"><div class="wrap">
+  <div class="sh"><span class="n">03</span><h2>Planos</h2></div>
+  <p class="sub">Anteproyecto a escala con medidas en metros. Las cotas son tentativas, para discutir.</p>
+  <div class="tabs" id="plantabs">
+    <button class="on" data-t="pb">Planta baja</button>
+    <button data-t="pa">Planta alta</button>
+    <button data-t="corte">Corte A-A</button>
+    <button data-t="vista">Vista desde el río</button>
+  </div>
+  <div class="sheet">
+    <svg class="plan" id="svg-pb" viewBox="-3.4 -1.15 15.1 7.75"></svg>
+    <svg class="plan" id="svg-pa" viewBox="-3.4 -1.15 15.1 7.75" hidden></svg>
+    <svg class="plan" id="svg-corte" viewBox="-3.6 -7.6 17.6 8.9" hidden></svg>
+    <svg class="plan" id="svg-vista" viewBox="-6.2 -7.6 13 8.9" hidden></svg>
+    <div class="cap"><b id="plancap">PLANTA BAJA</b><span>Medidas en metros · anteproyecto, no apto para construcción</span></div>
+  </div>
+</div></section>
+
+<!-- 04 MATERIALES -->
+<section id="materiales"><div class="wrap">
+  <div class="sh"><span class="n">04</span><h2>Materiales</h2></div>
+  <div class="mats">
+    <div class="mat"><div class="sw sw-chapa"></div><h3>Chapa negra</h3><p>Trapezoidal prepintada negro mate, vertical en muros y techo, sin canaleta a la vista. Cumbrera y babetas del mismo color.</p></div>
+    <div class="mat"><div class="sw sw-madera"></div><h3>Machimbre interior</h3><p>Pino o ciprés claro en muros, cielorraso y entrepiso, con aceite natural o laca al agua mate.</p></div>
+    <div class="mat"><div class="sw sw-carp"></div><h3>Carpinterías negras</h3><p>Aluminio o PVC negro con DVH. El hastial frontal va de piso a cumbrera.</p></div>
+    <div class="mat"><div class="sw sw-deck"></div><h3>Deck y estructura</h3><p>Deck de ciprés o lenga. Entramado de madera con aislación de 100–150 mm (es zona fría), sobre pilotes.</p></div>
+  </div>
+</div></section>
+
+<!-- 05 SUPERFICIES -->
+<section id="superficies"><div class="wrap">
+  <div class="sh"><span class="n">05</span><h2>Superficies y próximos pasos</h2></div>
+  <div class="grid2">
+    <div class="card">
+      <table>
+        <tr><th>Local</th><th class="r">Medidas</th><th class="r">m²</th></tr>
+        <tr><td>Living · comedor · cocina</td><td class="r">5,00 × 5,30</td><td class="r">26,5</td></tr>
+        <tr><td>Baño</td><td class="r">1,50 × 2,30</td><td class="r">3,5</td></tr>
+        <tr><td>Paso / guardado</td><td class="r">1,50 × 2,90</td><td class="r">4,4</td></tr>
+        <tr><td>Dormitorio PB</td><td class="r">3,30 × 5,30</td><td class="r">17,5</td></tr>
+        <tr><td>Dormitorio abierto (entrepiso)</td><td class="r">5,00 × 5,30</td><td class="r">26,5</td></tr>
+        <tr><td style="color:var(--muted)">↳ con altura libre &gt; 1,80 m</td><td class="r" style="color:var(--muted)">5,00 × 3,30</td><td class="r" style="color:var(--muted)">16,5</td></tr>
+        <tr><td>Deck (descubierto)</td><td class="r">2,40 × 5,60</td><td class="r">13,4</td></tr>
+        <tr class="tot"><td>Total cubierto (PB 57,7 + entrepiso 26,5)</td><td></td><td class="r">84,2</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Para la próxima vuelta</h3>
+      <ol class="steps">
+        <li><b>Medidas del lote</b> y ubicación del río respecto del acceso.</li>
+        <li><b>Norte:</b> hacia dónde mira el frente vidriado, para ajustar las ventanas laterales y los aleros.</li>
+        <li><b>Retiros y línea de ribera:</b> consultar al municipio y al DPA.</li>
+        <li><b>Escalera:</b> se propone una escalera-mueble con guardado abajo. La alternativa es una escalera de paso alternado, que ocupa menos lugar.</li>
+        <li><b>Frente:</b> ¿todo chapa, o frente retirado y revestido en madera?</li>
+        <li><b>Presupuesto:</b> armar un cómputo por rubros con este anteproyecto.</li>
+      </ol>
+    </div>
+  </div>
+</div></section>
+
+<!-- 06 CONCEPTO -->
+<section id="concepto"><div class="wrap">
+  <div class="sh"><span class="n">06</span><h2>Resumen: idea, programa y esquema</h2></div>
+  <div class="grid2">
+    <div>
+      <div class="card">
+        <span class="tag">La idea</span>
+        <h3>Un volumen negro con el interior de madera</h3>
+        <p>Por fuera, un volumen simple de chapa negra que se pierde entre los árboles. Por dentro, todo revestido en machimbre claro. El frente es un hastial vidriado completo, orientado al río, que mete la luz y el paisaje en la doble altura del living. De noche funciona al revés: la cabaña brilla como un farol cálido entre el bosque.</p>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <span class="tag">Programa</span>
+        <ul>
+          <li><b>Planta baja, adelante:</b> living, comedor y cocina integrados en doble altura, con salamandra.</li>
+          <li><b>Planta baja, al medio:</b> baño y un paso, debajo del entrepiso.</li>
+          <li><b>Planta baja, atrás:</b> dormitorio principal con placard.</li>
+          <li><b>Planta alta:</b> dormitorio abierto en entrepiso, con baranda hacia el living.</li>
+          <li><b>Escalera-mueble:</b> sube por la pared opuesta a la cocina, con guardado abajo (los «armarios» del croquis).</li>
+          <li><b>Deck</b> adelante, hacia el río.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <span class="tag">Esquema en corte</span>
+      <div class="prog">
+        <div class="lab">Planta alta</div>
+        <div class="p-void">Vacío<br><small>doble altura</small></div>
+        <div class="p-mezz">Dormitorio abierto<small>entrepiso, mira al living</small></div>
+        <div class="lab" style="margin-top:6px">Planta baja</div>
+        <div class="p-liv">Living · Cocina<small>frente vidriado al río</small></div>
+        <div class="p-bano">Baño<small>+ paso</small></div>
+        <div class="p-dorm">Dormitorio<small>atrás</small></div>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-top:16px">Medidas propuestas: 5,60 × 10,30 m exterior, techo a dos aguas a ~50° (como las referencias), alero a +3,30 y cumbrera a +6,65. Con esa pendiente el entrepiso tiene más de 1,80 m libres en una franja central de unos 3,3 m de ancho, donde va la cama.</p>
+    </div>
+  </div>
+</div></section>
+
+<footer><div class="wrap">Proyecto Río Manso · ideas de anteproyecto · los planos y renders son esquemáticos y deben ser verificados por un profesional matriculado.</div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+/* =========================================================
+   PLANOS (SVG en metros)
+   Coordenadas de planta: x = largo (0 frente vidriado → 10,30 fondo)
+                          y = ancho (0 lado cocina → 5,60 lado escalera)
+   ========================================================= */
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,p){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(p)p.appendChild(e);return e;}
+const R=(p,x,y,w,h,c)=>el('rect',{x,y,width:w,height:h,class:c},p);
+const L=(p,x1,y1,x2,y2,c)=>el('line',{x1,y1,x2,y2,class:c},p);
+const C=(p,cx,cy,r,c)=>el('circle',{cx,cy,r,class:c},p);
+const P=(p,d,c)=>el('path',{d,class:c},p);
+const PG=(p,pts,c)=>el('polygon',{points:pts.map(q=>q.join(',')).join(' '),class:c},p);
+function T(p,x,y,s,c,a='middle',rot){const t=el('text',{x,y,class:c,'text-anchor':a},p);if(rot)t.setAttribute('transform',`rotate(${rot} ${x} ${y})`);t.textContent=s;return t;}
+const f2=n=>n.toFixed(2).replace('.',',');
+function dimH(p,x1,x2,y,lab){L(p,x1,y,x2,y,'dim');[x1,x2].forEach(x=>{L(p,x,y-.08,x,y+.08,'dim');L(p,x-.05,y+.05,x+.05,y-.05,'dim');});T(p,(x1+x2)/2,y-.07,lab||f2(x2-x1),'dimt');}
+function dimV(p,y1,y2,x,lab){L(p,x,y1,x,y2,'dim');[y1,y2].forEach(y=>{L(p,x-.08,y,x+.08,y,'dim');L(p,x-.05,y+.05,x+.05,y-.05,'dim');});T(p,x-.07,(y1+y2)/2,lab||f2(y2-y1),'dimt','middle',-90);}
+
+const LEN=10.3, WID=5.6, T_=0.15;
+function ring(g){P(g,`M0 0H${LEN}V${WID}H0Z M${T_} ${T_}V${WID-T_}H${LEN-T_}V${T_}Z`,'wall').setAttribute('fill-rule','evenodd');}
+function winTop(g,list){list.forEach(([a,b])=>{R(g,a,0,b-a,T_,'win');L(g,a,T_/2,b,T_/2,'glass');});}
+function winBot(g,list){list.forEach(([a,b])=>{R(g,a,WID-T_,b-a,T_,'win');L(g,a,WID-T_/2,b,WID-T_/2,'glass');});}
+function winX(g,x,list){list.forEach(([a,b])=>{R(g,x,a,T_,b-a,'win');L(g,x+T_/2,a,x+T_/2,b,'glass');});}
+function bed(g,x,y,w,h,double){R(g,x,y,w,h,'furnf');const px=x+w-.4;if(double){R(g,px,y+.1,.32,h/2-.15,'furn');R(g,px,y+h/2+.05,.32,h/2-.15,'furn');}else R(g,px,y+.1,.32,h-.2,'furn');L(g,x+w*.45,y,x+w*.45,y+h,'furn');}
+function frontGlazing(g,door){
+  R(g,0,.4,T_,4.8,'win');L(g,T_/2,.4,T_/2,5.2,'glass');
+  [1.3,2.8,4.0].forEach(y=>L(g,0,y,T_,y,'door'));
+  if(door){L(g,T_,.4,1.05,.4,'door');P(g,'M1.05 .4 A.9 .9 0 0 1 .15 1.3','arc');}
+}
+
+function planPB(){
+  const g=document.getElementById('svg-pb');
+  // deck + escalón
+  R(g,-2.4,0,2.4,WID,'deck');R(g,-2.85,1.8,.45,2.0,'deck');
+  T(g,-1.2,2.75,'DECK','room');T(g,-1.2,3.02,'13,4 m²','area');
+  T(g,-3.1,2.8,'VISTA AL RÍO  →','note','middle',-90);
+  // muebles (antes que muros)
+  R(g,.5,1.5,1.0,2.0,'dash');R(g,.75,2.1,.55,.8,'wood');                // alfombra + mesa ratona
+  R(g,1.6,1.4,.9,2.2,'furnf');R(g,2.3,1.4,.2,2.2,'furn');R(g,1.6,1.4,.9,.18,'furn');R(g,1.6,3.42,.9,.18,'furn'); // sofá
+  C(g,.8,4.75,.28,'woodc');C(g,.8,4.75,.09,'furn');T(g,.8,4.33,'salamandra','area');
+  R(g,2.4,T_,2.1,.6,'furnf');R(g,3.0,.25,.55,.4,'furn');                 // mesada + bacha
+  [[3.85,.32],[4.15,.32],[3.85,.58],[4.15,.58]].forEach(([x,y])=>C(g,x,y,.09,'furn'));
+  R(g,4.5,T_,.65,.62,'furnf');T(g,4.82,.55,'H','area');
+  R(g,3.0,1.7,1.4,.9,'wood');                                            // mesa
+  [3.2,3.8].forEach(x=>{R(g,x,1.42,.4,.24,'furn');R(g,x,2.64,.4,.24,'furn');});
+  // escalera-mueble
+  R(g,1.93,4.6,3.22,.85,'wood');
+  for(let i=1;i<14;i++){const x=1.93+.23*i;L(g,x,4.6,x,5.45,'furn');}
+  L(g,2.1,5.02,4.9,5.02,'door');P(g,'M4.75 4.93 L4.95 5.02 L4.75 5.11','door');
+  T(g,2.4,4.45,'SUBE · guardado abajo','area','start');
+  // baño
+  R(g,5.95,T_,.8,.9,'furn');L(g,5.95,T_,6.75,1.05,'furn');L(g,6.75,T_,5.95,1.05,'furn');
+  R(g,5.3,T_,.5,.2,'furnf');el('ellipse',{cx:5.55,cy:.6,rx:.19,ry:.26,class:'furnf'},g);
+  R(g,5.25,1.2,.45,.7,'furnf');el('ellipse',{cx:5.45,cy:1.55,rx:.13,ry:.2,class:'furn'},g);
+  // dormitorio
+  R(g,6.85,T_,.6,2.15,'furnf');L(g,6.85,T_,7.45,2.3,'furn');L(g,7.45,T_,6.85,2.3,'furn');
+  bed(g,8.15,1.85,2.0,1.6,true);R(g,9.7,1.35,.45,.45,'wood');R(g,9.7,3.5,.45,.45,'wood');
+  // muros
+  ring(g);
+  winTop(g,[[.6,2.1],[2.8,4.4],[5.5,6.3],[7.6,9.0]]);winBot(g,[[7.6,9.0]]);
+  frontGlazing(g,true);
+  R(g,5.15,T_,.1,2.4,'wall');R(g,5.25,2.45,.3,.1,'wall');R(g,6.25,2.45,.5,.1,'wall');
+  R(g,6.75,T_,.1,3.15,'wall');R(g,6.75,4.1,.1,1.35,'wall');
+  L(g,6.25,2.45,6.25,1.75,'door');P(g,'M6.25 1.75 A.7 .7 0 0 0 5.55 2.45','arc');
+  L(g,6.85,4.1,7.65,4.1,'door');P(g,'M7.65 4.1 A.8 .8 0 0 0 6.85 3.3','arc');
+  // rótulos
+  T(g,3.5,3.75,'LIVING · COCINA','room');T(g,3.5,4.0,'26,5 m² · doble altura','area');
+  T(g,1.0,1.12,'acceso','note');
+  T(g,6.25,1.55,'BAÑO','room');T(g,6.25,1.8,'3,5 m²','area');
+  T(g,6.0,3.55,'PASO','room');T(g,6.0,3.8,'bajo entrepiso','area');
+  T(g,8.6,4.55,'DORMITORIO','room');T(g,8.6,4.8,'17,5 m²','area');
+  // cotas
+  dimH(g,0,LEN,-.75);dimH(g,0,5.15,-.4);dimH(g,5.15,6.85,-.4);dimH(g,6.85,LEN,-.4);
+  dimV(g,0,WID,10.85);dimH(g,-2.4,0,6.1);
+  // línea de corte
+  L(g,-2.9,3.0,11.2,3.0,'sec');T(g,-3.05,3.1,'A','sect');T(g,11.35,3.1,'A','sect');
+}
+
+function planPA(){
+  const g=document.getElementById('svg-pa');
+  R(g,T_,T_,5.0,5.3,'void');
+  L(g,T_,T_,5.15,5.45,'dash');L(g,T_,5.45,5.15,T_,'dash');
+  R(g,5.2,T_,4.95,5.3,'pa');
+  R(g,5.2,T_,4.95,.85,'low');R(g,5.2,4.6,4.95,.85,'low');
+  L(g,5.2,1.0,10.15,1.0,'dash');L(g,5.2,4.6,10.15,4.6,'dash');
+  T(g,10.05,.9,'h libre 1,80','area','end');T(g,10.05,4.92,'h libre < 1,80','area','end');
+  L(g,T_,2.8,10.15,2.8,'ridge');T(g,5.4,2.72,'cumbrera +6,65','area','start');
+  // escalera (llegada)
+  R(g,3.54,4.6,1.61,.85,'wood');for(let i=8;i<14;i++){const x=1.93+.23*i;L(g,x,4.6,x,5.45,'furn');}
+  P(g,'M3.54 4.6 L3.44 4.85 L3.64 5.2 L3.54 5.45','furn');
+  L(g,3.8,5.02,5.0,5.02,'door');P(g,'M4.85 4.93 L5.05 5.02 L4.85 5.11','door');
+  T(g,3.2,5.1,'llega','area','end');
+  C(g,.8,4.75,.09,'woodc');T(g,1.0,4.8,'caño salamandra','area','start');
+  // muebles
+  bed(g,8.15,1.85,2.0,1.6,true);R(g,9.7,1.35,.45,.45,'wood');R(g,9.7,3.5,.45,.45,'wood');
+  bed(g,6.3,4.55,2.0,.85,false);
+  // muros + baranda
+  ring(g);winX(g,LEN-T_,[[2.2,3.4]]);
+  R(g,0,.4,T_,4.8,'win');L(g,T_/2,.4,T_/2,5.2,'glass');
+  R(g,5.15,T_,.06,4.45,'rail');
+  T(g,2.65,1.55,'VACÍO','room');T(g,2.65,1.82,'doble altura sobre el living','area');T(g,2.65,2.05,'hastial vidriado hasta cumbrera','area');
+  T(g,7.0,1.5,'DORMITORIO ABIERTO','room');T(g,7.0,1.75,'26,5 m² · 16,5 m² con h > 1,80','area');
+  T(g,5.4,.55,'baranda h 1,00 →','note','start');
+  T(g,7.3,5.32,'cama 1 plaza / futón','area');
+  dimH(g,0,5.15,-.4,'vacío 5,15');dimH(g,5.15,LEN,-.4,'entrepiso 5,15');dimV(g,0,WID,10.85);
+  L(g,-2.9,3.0,11.2,3.0,'sec');T(g,-3.05,3.1,'A','sect');T(g,11.35,3.1,'A','sect');
+}
+
+function person(g,x,v){ // figura humana 1,75 m, v = nivel de piso
+  C(g,x,-(v+1.62),.12,'person');
+  P(g,`M${x-.2} ${-(v+1.45)} h.4 l.05 .7 h-.1 l-.05 .7 h-.08 v-.1 h-.04 v.1 h-.08 l-.05 -.7 h-.1 z`,'person');
+}
+function level(g,x,v,lab){P(g,`M${x} ${-v} l.12 -.14 h-.24 z`,'cut');L(g,x-.3,-v,x+.3,-v,'dim');T(g,x+.2,-v-.06,lab,'lvl','start');}
+
+function corte(){
+  const g=document.getElementById('svg-corte');
+  // terreno
+  R(g,-3.6,.45,17.6,.6,'ground');L(g,-3.6,.45,14,.45,'door');
+  // pilotes y deck
+  [0.3,2.5,5.0,7.6,10.0].forEach(x=>R(g,x,0.2,.15,.25,'furn'));
+  [-2.3,-1.2].forEach(x=>R(g,x,.12,.12,.33,'furn'));
+  R(g,-2.4,0,2.4,.12,'woodc');
+  R(g,0,0,LEN,.2,'cut');
+  // vista lateral (más allá): escalera-mueble, ventana dorm., cama 1p, salamandra
+  let d='M1.93 0';for(let i=1;i<=14;i++){d+=` V${-.18*i} H${1.93+.23*i}`;}d+=` V0 Z`;P(g,d,'wood');
+  R(g,7.6,-2.1,1.4,1.2,'win');
+  R(g,6.3,-3.0,2.0,.3,'furnf');
+  R(g,.55,-.75,.5,.75,'woodc');R(g,.73,-6.4,.14,5.65,'furn');
+  // entrepiso y tabique dormitorio (cortados)
+  R(g,5.15,-2.7,5.0,.15,'woodc');
+  R(g,6.75,-2.55,.1,2.55,'cut');
+  // baranda
+  R(g,5.15,-3.7,.05,1.0,'cut');L(g,5.15,-3.2,5.15,-3.2,'door');
+  // camas cortadas
+  R(g,8.15,-.5,2.0,.5,'furnf');R(g,8.15,-3.2,2.0,.5,'furnf');
+  // muros extremos
+  R(g,LEN-T_,-6.4,T_,6.4,'cut');R(g,LEN-T_,-4.8,T_,1.5,'win');L(g,LEN-T_/2,-4.8,LEN-T_/2,-3.3,'glass');
+  R(g,0,-6.4,T_,.3,'cut');L(g,T_/2,0,T_/2,-6.1,'glass');[-2.5,-3.5].forEach(v=>L(g,0,v,T_,v,'door'));
+  // techo cortado + alero frontal
+  R(g,-.8,-6.71,LEN+1.1,.31,'cut');R(g,-.8,-6.4,LEN-T_+.8,.03,'woodc');
+  L(g,T_,-3.48,LEN-T_,-3.48,'dash');T(g,9.9,-3.56,'encuentro techo-muro (más allá)','area','end');
+  // personas
+  person(g,3.3,0);person(g,5.75,2.7);
+  // textos
+  T(g,2.6,-4.6,'LIVING · DOBLE ALTURA','room');T(g,2.6,-4.33,'altura libre 6,40 m','area');
+  T(g,7.7,-5.0,'DORMITORIO ABIERTO','room');T(g,7.7,-4.75,'+2,70','area');
+  T(g,8.0,-1.45,'DORMITORIO','room');T(g,5.95,-1.45,'PASO','room');
+  T(g,3.6,-1.95,'escalera-mueble','area');
+  T(g,-1.2,-.3,'DECK','room');
+  level(g,11.1,6.65,'+6,65 cumbrera');level(g,11.1,3.3,'+3,30 alero');level(g,11.1,2.7,'+2,70 entrepiso');level(g,11.1,0,'±0,00 piso');level(g,11.1,-.45,'−0,45 terreno');
+  T(g,-3.3,-3,'← RÍO','note','start');
+}
+
+function vista(){
+  const g=document.getElementById('svg-vista');
+  R(g,-6.2,.45,13,.6,'ground');L(g,-6.2,.45,6.8,.45,'door');
+  [-2.6,-.1,2.45].forEach(x=>R(g,x,.12,.15,.33,'furn'));
+  R(g,-3.0,0,6.0,.12,'woodc');R(g,-1.0,.12,2.0,.12,'woodc');
+  PG(g,[[-2.8,0],[2.8,0],[2.8,-3.3],[0,-6.64],[-2.8,-3.3]],'chapa');
+  // salamandra (caño sobre techo)
+  R(g,1.72,-5.55,.16,1.0,'cut');R(g,1.64,-5.65,.32,.1,'cut');
+  // techo (canto)
+  PG(g,[[-3.17,-3.17],[0,-6.95],[3.17,-3.17],[3.02,-3.04],[0,-6.64],[-3.02,-3.04]],'cut');
+  // vidriado
+  const H=[[-2.4,-.05],[2.4,-.05],[2.4,-3.5],[0,-6.35],[-2.4,-3.5]];
+  PG(g,H,'glassf');
+  [[-1.5,4.57],[0,6.35],[1.2,4.93]].forEach(([s,top])=>L(g,s,-.05,s,-top,'mull'));
+  L(g,-2.4,-2.5,2.4,-2.5,'mull');L(g,-2.4,-3.5,2.4,-3.5,'mull');
+  R(g,-1.62,-1.2,.05,.3,'cut');
+  T(g,1.95,-.55,'puerta','area');
+  // cotas
+  dimH(g,-2.8,2.8,.9,'5,60');
+  level(g,4.2,6.65,'+6,65');level(g,4.2,3.3,'+3,30');level(g,4.2,0,'±0,00');
+  T(g,-4.9,-5.2,'chapa trapezoidal','note','start');T(g,-4.9,-4.95,'negra mate','note','start');
+  L(g,-3.6,-5.0,-2.3,-3.9,'dim');
+  T(g,-4.9,-1.4,'hastial vidriado','note','start');T(g,-4.9,-1.15,'carpintería negra + DVH','note','start');
+  L(g,-3.1,-1.3,-2.0,-1.7,'dim');
+}
+
+planPB();planPA();corte();vista();
+const caps={pb:'PLANTA BAJA',pa:'PLANTA ALTA · ENTREPISO',corte:'CORTE LONGITUDINAL A-A',vista:'VISTA FRONTAL · DESDE EL RÍO'};
+document.querySelectorAll('#plantabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#plantabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['pb','pa','corte','vista'].forEach(k=>document.getElementById('svg-'+k).hidden=(k!==b.dataset.t));
+  document.getElementById('plancap').textContent=caps[b.dataset.t];
+});
+
+/* =========================================================
+   MODELO 3D (three.js r128)
+   Mundo: x = largo (frente −5,15 → fondo +5,15), z = ancho (cocina −2,8 → escalera +2,8), y = altura
+   ========================================================= */
+(function(){
+if(!window.THREE){document.getElementById('vload').textContent='No se pudo cargar three.js (¿sin conexión?)';return;}
+const wrap=document.getElementById('viewer');
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;
+wrap.appendChild(renderer.domElement);
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,16/9,.05,900);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;controls.dampingFactor=.08;controls.maxPolarAngle=Math.PI*.5;controls.minDistance=.3;controls.maxDistance=120;
+
+/* ---------- texturas procedurales ---------- */
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.encoding=THREE.sRGBEncoding;t.anisotropy=renderer.capabilities.getMaxAnisotropy();return t;}
+const chapaT=canvasTex(512,8,(g,w,h)=>{const n=5;for(let i=0;i<w;i++){const t=(i/w*n)%1;let l=t<.14?58:t<.2?14:t<.24?40:30;g.fillStyle=`rgb(${l},${l},${l+3})`;g.fillRect(i,0,1,h);}});
+let seed=3;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647;};
+const woodT=canvasTex(512,512,(g,w,h)=>{
+  const pal=['#cf9f66','#c4925a','#d8ad74','#bd8a52','#d3a46a'];const ph=h/8;
+  for(let i=0;i<8;i++){g.fillStyle=pal[Math.floor(rnd()*pal.length)];g.fillRect(0,i*ph,w,ph);
+    for(let k=0;k<14;k++){g.strokeStyle=`rgba(110,70,35,${.05+rnd()*.12})`;g.lineWidth=.6+rnd()*1.2;g.beginPath();const y0=i*ph+rnd()*ph;g.moveTo(0,y0);for(let x=0;x<=w;x+=32)g.lineTo(x,y0+Math.sin(x/60+k)*1.5*rnd());g.stroke();}
+    if(rnd()<.5){g.fillStyle='rgba(90,55,25,.35)';g.beginPath();g.ellipse(rnd()*w,i*ph+ph/2,6,3,0,0,7);g.fill();}
+    g.fillStyle='rgba(60,35,15,.6)';g.fillRect(0,i*ph,w,2);}
+});
+const groundT=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#55603a';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){const c=['#4b5532','#626b40','#6b5a3a','#3f4a2c','#7a6a45'][Math.floor(rnd()*5)];g.fillStyle=c;g.fillRect(rnd()*w,rnd()*h,1+rnd()*3,1+rnd()*3);}});
+groundT.repeat.set(80,80);
+function rep(t,x,y){const c=t.clone();c.needsUpdate=true;c.repeat.set(x,y);return c;}
+
+/* ---------- materiales ---------- */
+const M={
+  chapa:new THREE.MeshStandardMaterial({map:chapaT,bumpMap:chapaT,bumpScale:.012,roughness:.5,metalness:.35}),
+  wood:new THREE.MeshStandardMaterial({map:woodT,roughness:.72}),
+  steel:new THREE.MeshStandardMaterial({color:0x141414,roughness:.45,metalness:.6}),
+  glass:new THREE.MeshStandardMaterial({color:0xa9cbd8,transparent:true,opacity:.16,roughness:.04,metalness:.15,side:THREE.DoubleSide,depthWrite:false}),
+  concrete:new THREE.MeshStandardMaterial({color:0x3a3a37,roughness:.95}),
+  fabric:new THREE.MeshStandardMaterial({color:0x6b7466,roughness:1}),
+  linen:new THREE.MeshStandardMaterial({color:0xe9e3d6,roughness:1}),
+  blanket:new THREE.MeshStandardMaterial({color:0x8a5536,roughness:1}),
+  rug:new THREE.MeshStandardMaterial({color:0xd7ccb9,roughness:1}),
+  dark:new THREE.MeshStandardMaterial({color:0x262626,roughness:.6}),
+  white:new THREE.MeshStandardMaterial({color:0xf2f0ea,roughness:.3}),
+  water:new THREE.MeshStandardMaterial({color:0x3e8a80,roughness:.12,metalness:.25}),
+  ground:new THREE.MeshStandardMaterial({map:groundT,roughness:1}),
+  trunk:new THREE.MeshStandardMaterial({color:0x4a3a2b,roughness:1}),
+  lamp:new THREE.MeshStandardMaterial({color:0x222222,emissive:0xffb46b,emissiveIntensity:0,roughness:.5}),
+};
+const deckMat=new THREE.MeshStandardMaterial({map:rep(woodT,1,3),color:0x8d7a66,roughness:.9});
+
+function box(w,h,d,mat,x,y,z,parent,cast=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=cast;m.receiveShadow=true;(parent||house).add(m);return m;}
+function boxW(x0,x1,y0,y1,z0,z1,mat,parent){return box(x1-x0,y1-y0,z1-z0,mat,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2,parent);}
+function woodBox(x0,x1,y0,y1,z0,z1,parent){const w=x1-x0,h=y1-y0,d=z1-z0;const m=new THREE.MeshStandardMaterial({map:rep(woodT,Math.max(w,d),Math.max(h,d)),roughness:.72});return boxW(x0,x1,y0,y1,z0,z1,m,parent);}
+
+const house=new THREE.Group();scene.add(house);
+
+/* ---------- muros (dos capas: chapa afuera, madera adentro) ---------- */
+function shapeFrom(pts,holes){const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));(holes||[]).forEach(h=>s.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1])))));return s;}
+function rectPts(u0,u1,v0,v1){return [[u0,v0],[u1,v0],[u1,v1],[u0,v1]];}
+function wall(pts,holes,outerFirst){
+  const g=new THREE.Group();const s=shapeFrom(pts,holes);
+  const outer=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.04,bevelEnabled:false}),M.chapa);
+  const inner=new THREE.Mesh(new THREE.ExtrudeGeometry(s,{depth:.11,bevelEnabled:false}),M.wood);
+  outer.position.z=outerFirst?0:.11;inner.position.z=outerFirst?.04:0;
+  [outer,inner].forEach(m=>{m.castShadow=m.receiveShadow=true;g.add(m);});
+  house.add(g);return g;
+}
+function bar(g,x1,y1,x2,y2,w=.06,d=.17,z=.075){const len=Math.hypot(x2-x1,y2-y1);const m=new THREE.Mesh(new THREE.BoxGeometry(len+w,w,d),M.steel);m.position.set((x1+x2)/2,(y1+y2)/2,z);m.rotation.z=Math.atan2(y2-y1,x2-x1);m.castShadow=true;g.add(m);}
+function glassShape(g,pts){const m=new THREE.Mesh(new THREE.ShapeGeometry(shapeFrom(pts)),M.glass);m.position.z=.075;g.add(m);}
+function rectWin(g,u0,u1,v0,v1){bar(g,u0,v0,u1,v0);bar(g,u0,v1,u1,v1);bar(g,u0,v0,u0,v1);bar(g,u1,v0,u1,v1);glassShape(g,rectPts(u0,u1,v0,v1));}
+
+const WH=3.5; // muros laterales (se esconden bajo el techo)
+const winA=[[.6,2.1,.9,2.3],[2.8,4.4,1.05,1.95],[5.5,6.3,1.6,2.1],[7.6,9.0,.9,2.1]];
+const winB=[[7.6,9.0,.9,2.1]];
+const wallA=wall(rectPts(0,LEN,0,WH),winA.map(w=>rectPts(...w)),true);wallA.position.set(-5.15,0,-2.8);
+winA.forEach(w=>rectWin(wallA,...w));
+const wallB=wall(rectPts(0,LEN,0,WH),winB.map(w=>rectPts(...w)),false);wallB.position.set(-5.15,0,2.65);
+winB.forEach(w=>rectWin(wallB,...w));
+
+const gable=[[-2.799,0],[2.799,0],[2.799,3.3],[0,6.64],[-2.799,3.3]];
+const frontHole=[[-2.4,.05],[2.4,.05],[2.4,3.5],[0,6.35],[-2.4,3.5]];
+const front=wall(gable,[frontHole],true);front.rotation.y=Math.PI/2;front.position.set(-5.15,0,0);
+// hastial vidriado (coord. locales s = −z)
+bar(front,-2.4,.05,2.4,.05);bar(front,-2.4,.05,-2.4,3.5);bar(front,2.4,.05,2.4,3.5);bar(front,-2.4,3.5,0,6.35);bar(front,2.4,3.5,0,6.35);
+bar(front,1.5,.05,1.5,4.57);bar(front,0,.05,0,6.35);bar(front,-1.2,.05,-1.2,4.93);
+bar(front,-2.4,2.5,2.4,2.5);bar(front,-2.4,3.5,2.4,3.5);
+glassShape(front,frontHole);
+const handle=new THREE.Mesh(new THREE.BoxGeometry(.04,.35,.06),M.steel);handle.position.set(1.62,1.05,-.03);front.add(handle);
+
+const backWin=rectPts(-.6,.6,3.3,4.8);
+const back=wall(gable,[backWin],false);back.rotation.y=Math.PI/2;back.position.set(5.0,0,0);
+rectWin(back,-.6,.6,3.3,4.8);
+
+/* ---------- piso, platea, deck ---------- */
+woodBox(-5.15,5.15,-.2,0,-2.8,2.8);
+boxW(-5.0,5.0,-.45,-.2,-2.6,2.6,M.concrete);
+boxW(-7.55,-5.15,-.12,0,-2.8,2.8,deckMat);
+boxW(-7.95,-7.55,-.32,-.2,-1.0,1.0,deckMat);
+[[-7.4,-2.6],[-7.4,2.6],[-6.3,-2.6],[-6.3,2.6]].forEach(([x,z])=>boxW(x-.06,x+.06,-.45,-.12,z-.06,z+.06,M.concrete));
+
+/* ---------- techo ---------- */
+const RISE=3.34,HALF=2.8,SL=Math.hypot(HALF,RISE),RY=6.64;
+const roofParts={};
+[1,-1].forEach(sg=>{
+  const dz=sg*HALF/SL,dy=-RISE/SL,nz=sg*RISE/SL,ny=HALF/SL;const th=Math.atan2(-dy,dz);
+  const Lr=11.4,W=4.7,T=.2;
+  const roof=box(Lr,T,W,new THREE.MeshStandardMaterial({map:rep(chapaT,Lr,1),bumpMap:rep(chapaT,Lr,1),bumpScale:.012,roughness:.5,metalness:.35}),-.25,RY+dy*W/2+ny*T/2,dz*W/2+nz*T/2);
+  roof.rotation.x=th;
+  const Lw=10.95,Ww=SL;
+  const lin=box(Lw,.02,Ww,new THREE.MeshStandardMaterial({map:rep(woodT,Lw,Ww),roughness:.72}),-.475,RY+dy*Ww/2-ny*.011,dz*Ww/2-nz*.011);
+  lin.rotation.x=th;
+  roofParts[sg]=[roof,lin];
+});
+box(11.4,.08,.36,M.steel,-.25,RY+.33,0);
+
+/* ---------- interior ---------- */
+// entrepiso
+woodBox(0,5.0,2.55,2.70,-2.65,2.65);
+// baranda
+for(let z=-2.6;z<=1.8;z+=.88)boxW(.01,.06,2.70,3.72,z-.025,z+.025,M.steel);
+boxW(0,.07,3.70,3.74,-2.65,1.8,M.steel);[3.05,3.38].forEach(y=>boxW(.02,.05,y,y+.02,-2.65,1.8,M.steel));
+// escalera-mueble
+for(let i=1;i<=14;i++){const x0=-3.22+.23*(i-1);woodBox(x0,x0+.23,0,.18*i,1.8,2.65);}
+// tabiques
+woodBox(0,.1,0,2.55,-2.65,-.25);
+woodBox(0,.4,0,2.55,-.35,-.25);woodBox(1.1,1.6,0,2.55,-.35,-.25);woodBox(.4,1.1,2.05,2.55,-.35,-.25);
+woodBox(1.6,1.7,0,2.55,-2.65,.5);woodBox(1.6,1.7,0,2.55,1.3,2.65);woodBox(1.6,1.7,2.05,2.55,.5,1.3);
+// cocina
+woodBox(-2.75,-.65,0,.88,-2.65,-2.05);boxW(-2.77,-.65,.88,.92,-2.67,-2.03,M.dark);
+boxW(-2.15,-1.6,.905,.925,-2.55,-2.15,M.steel);boxW(-1.3,-.75,.92,.93,-2.6,-2.1,M.steel);
+boxW(-.65,0,0,1.85,-2.65,-2.03,M.dark);
+woodBox(-2.75,-.65,2.12,2.16,-2.65,-2.35);
+// comedor
+woodBox(-2.15,-.75,.72,.77,-1.1,-.2);
+[[-2.05,-1.05],[-2.05,-.25],[-.85,-1.05],[-.85,-.25]].forEach(([x,z])=>boxW(x-.03,x+.03,0,.72,z-.03,z+.03,M.steel));
+[[-1.95,-1.35],[-1.3,-1.35],[-1.95,.05],[-1.3,.05]].forEach(([x,z])=>{woodBox(x-.2+.25,x+.2+.25,.42,.46,z-.18,z+.18);});
+// living
+boxW(-4.65,-3.65,0,.01,-1.3,.7,M.rug);
+woodBox(-4.4,-3.85,0,.38,-.7,.1);
+boxW(-3.55,-2.65,0,.42,-1.4,.8,M.fabric);boxW(-2.85,-2.65,.42,.85,-1.4,.8,M.fabric);
+boxW(-3.55,-2.65,.42,.62,-1.4,-1.22,M.fabric);boxW(-3.55,-2.65,.42,.62,.62,.8,M.fabric);
+// salamandra + caño
+const stove=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.7,24),M.steel);stove.position.set(-4.35,.45,1.8);stove.castShadow=true;house.add(stove);
+const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,4.95,16),M.steel);pipe.position.set(-4.35,.8+4.95/2,1.8);pipe.castShadow=true;house.add(pipe);
+boxW(-4.53,-4.17,5.72,5.76,1.62,1.98,M.steel);
+const fire=new THREE.Mesh(new THREE.BoxGeometry(.02,.2,.25),M.lamp.clone());fire.position.set(-4.64,.42,1.8);house.add(fire);
+// lámpara colgante
+const cable=new THREE.Mesh(new THREE.CylinderGeometry(.006,.006,3.3),M.steel);cable.position.set(-1.45,4.15,-.65);house.add(cable);
+const shade=new THREE.Mesh(new THREE.ConeGeometry(.22,.22,24,1,true),M.lamp);shade.position.set(-1.45,2.4,-.65);house.add(shade);
+// dormitorio PB
+woodBox(3.0,4.95,0,.3,-.95,.65);boxW(3.0,4.9,.3,.5,-.93,.63,M.linen);boxW(3.0,4.1,.5,.53,-.95,.65,M.blanket);woodBox(4.9,4.97,0,1.0,-.95,.65);
+woodBox(4.55,5.0,0,.5,-1.45,-1.0);woodBox(4.55,5.0,0,.5,.7,1.15);
+woodBox(1.7,2.3,0,2.4,-2.65,-.5);
+// dormitorio abierto
+woodBox(3.0,4.95,2.7,2.95,-.95,.65);boxW(3.0,4.9,2.95,3.15,-.93,.63,M.linen);boxW(3.0,4.1,3.15,3.18,-.95,.65,M.blanket);
+boxW(1.15,3.15,2.7,2.95,1.7,2.55,M.linen);boxW(1.15,2.2,2.95,2.98,1.7,2.55,M.fabric);
+// baño
+boxW(.15,.6,0,.42,-2.6,-2.25,M.white);boxW(.1,.55,.8,.85,-1.6,-.9,M.white);woodBox(.1,.55,.5,.8,-1.6,-.9);
+
+/* ---------- entorno ---------- */
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),M.ground);ground.rotation.x=-Math.PI/2;ground.position.y=-.45;ground.receiveShadow=true;scene.add(ground);
+const water=new THREE.Mesh(new THREE.PlaneGeometry(40,900),M.water);water.rotation.x=-Math.PI/2;water.position.set(-42,-.42,0);scene.add(water);
+const beach=new THREE.Mesh(new THREE.PlaneGeometry(4,900),new THREE.MeshStandardMaterial({color:0x8a7f68,roughness:1}));beach.rotation.x=-Math.PI/2;beach.position.set(-20.5,-.44,0);scene.add(beach);
+const greens=[0x1e321f,0x284026,0x34502a,0x46602f,0x1a2c1c].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:1,flatShading:true}));
+function tree(x,z,s,type,cast){
+  const g=new THREE.Group();
+  const tr=new THREE.Mesh(new THREE.CylinderGeometry(.1*s,.17*s,3*s,6),M.trunk);tr.position.y=1.5*s;g.add(tr);
+  const mat=greens[Math.floor(rnd()*greens.length)];
+  if(type<.45){for(let k=0;k<3;k++){const c=new THREE.Mesh(new THREE.ConeGeometry((1.6-k*.42)*s,(2.6-k*.4)*s,7),mat);c.position.y=(2.6+k*1.45)*s;g.add(c);}}
+  else{for(let k=0;k<4;k++){const b=new THREE.Mesh(new THREE.IcosahedronGeometry((1.0+rnd()*.7)*s,0),mat);b.position.set((rnd()-.5)*1.6*s,(3.2+rnd()*1.8)*s,(rnd()-.5)*1.6*s);g.add(b);}}
+  g.traverse(o=>{if(o.isMesh){o.castShadow=cast;o.receiveShadow=false;}});
+  g.position.set(x,-.45,z);g.rotation.y=rnd()*6;scene.add(g);
+}
+seed=11;
+for(let i=0;i<260;i++){
+  const x=-18+rnd()*120,z=-90+rnd()*180;
+  if(x<14&&x>-16&&z>-9&&z<9)continue;               // claro de la cabaña
+  if(x>-24&&x<12&&z>6&&z<26)continue;                // claro hacia las cámaras exteriores
+  if(x<-6&&Math.abs(z)<(-x-6)*.6+6)continue;          // cono de vista al río
+  const d=Math.hypot(x,z);tree(x,z,1.1+rnd()*1.3,rnd(),d<35);
+}
+for(let i=0;i<220;i++){tree(-64-rnd()*70,-140+rnd()*280,1.4+rnd()*1.4,rnd(),false);}
+const mtnMat=new THREE.MeshStandardMaterial({color:0x5a665c,roughness:1,flatShading:true}),snow=new THREE.MeshStandardMaterial({color:0xf4f6f8,roughness:.9,flatShading:true});
+[[-260,-120,95,70],[-300,-30,130,90],[-250,60,85,60],[-320,140,120,85],[-220,-200,70,55],[-340,-180,110,80],[-280,230,90,70]].forEach(([x,z,h,r])=>{
+  const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6),mtnMat);m.position.set(x,h/2-2,z);m.rotation.y=rnd()*3;scene.add(m);
+  const sc=new THREE.Mesh(new THREE.ConeGeometry(r*.28,h*.28,6),snow);sc.position.set(x,h-h*.14-1.6,z);sc.rotation.y=m.rotation.y;scene.add(sc);
+});
+
+/* ---------- luces ---------- */
+const hemi=new THREE.HemisphereLight(0xcfe3ff,0x3b3424,.6);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-22,right:22,top:22,bottom:-22,near:1,far:160});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
+scene.add(sun);scene.add(sun.target);
+const inLights=[[-2.5,2.3,-.5],[.8,2.2,1.2],[3.4,4.4,0],[3.5,2.1,-.2],[-4.0,1.2,1.6]].map(p=>{const l=new THREE.PointLight(0xffb066,0,11,1.6);l.position.set(...p);scene.add(l);return l;});
+
+function setMode(m){
+  const day=m==='dia';
+  sun.position.set(day?-35:-70,day?48:9,day?28:45);sun.color.set(day?0xfff1dc:0xff9a55);sun.intensity=day?2.3:1.0;
+  hemi.intensity=day?.62:.28;hemi.color.set(day?0xcfe3ff:0x7a86b8);
+  const sky=day?0xb9d0dc:0x51506e;scene.background=new THREE.Color(sky);scene.fog=new THREE.Fog(sky,day?90:60,day?420:320);
+  inLights.forEach((l,i)=>l.intensity=day?(i===4?0:.2):(i===4?1.3:1.6));
+  M.lamp.emissiveIntensity=day?0:2.5;fire.material.emissiveIntensity=day?.4:3;
+  renderer.toneMappingExposure=day?1.0:1.15;
+}
+setMode('dia');
+
+/* ---------- vistas ---------- */
+const views={
+  ext:{p:[-15,5.5,13],t:[0,2.6,0],cut:false,l:'Exterior ¾'},
+  rio:{p:[-27,2.2,4],t:[0,3.0,0],cut:false,l:'Desde el río'},
+  living:{p:[-4.6,1.6,1.1],t:[1.2,2.7,-.9],cut:false,l:'Interior · living doble altura'},
+  altillo:{p:[3.4,4.3,.9],t:[-5,2.2,-.4],cut:false,l:'Interior · desde el entrepiso'},
+  corte:{p:[3,10,17],t:[0,2,0],cut:true,l:'Maqueta en corte'},
+};
+function setCut(on){wallB.visible=!on;roofParts[1].forEach(m=>m.visible=!on);}
+let tween=null;
+function goView(k){const v=views[k];setCut(v.cut);document.getElementById('vlabel').textContent=v.l;
+  tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:new THREE.Vector3(...v.p),q1:new THREE.Vector3(...v.t)};}
+camera.position.set(...views.ext.p);controls.target.set(...views.ext.t);
+const qs=new URLSearchParams(location.search);
+
+document.querySelectorAll('#vbar [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vbar [data-v]').forEach(x=>x.classList.toggle('on',x===b));goView(b.dataset.v);});
+document.querySelectorAll('#vbar [data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vbar [data-m]').forEach(x=>x.classList.toggle('on',x===b));setMode(b.dataset.m);});
+document.getElementById('snap').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='rio-manso-render.png';a.href=renderer.domElement.toDataURL('image/png');a.click();};
+
+function resize(){const w=wrap.clientWidth,h=wrap.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(wrap);resize();
+document.getElementById('vload').remove();
+const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+if(qs.get('mode')){setMode(qs.get('mode'));document.querySelectorAll('#vbar [data-m]').forEach(x=>x.classList.toggle('on',x.dataset.m===qs.get('mode')));}
+if(views[qs.get('view')]){const v=views[qs.get('view')];setCut(v.cut);camera.position.set(...v.p);controls.target.set(...v.t);document.getElementById('vlabel').textContent=v.l;document.querySelectorAll('#vbar [data-v]').forEach(x=>x.classList.toggle('on',x.dataset.v===qs.get('view')));}
+(function loop(now){
+  if(tween){const t=Math.min(1,(now-tween.t0)/1300),e=ease(t);camera.position.lerpVectors(tween.p0,tween.p1,e);controls.target.lerpVectors(tween.q0,tween.q1,e);if(t>=1)tween=null;}
+  controls.update();renderer.render(scene,camera);requestAnimationFrame(loop);
+})(performance.now());
+})();
+</script>
+</body>
+</html>
