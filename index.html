@@ -673,11 +673,11 @@ function pillow(x0,x1,y,z0,z1,m){const o=boxW(x0,x1,y,y+.12,z0,z1,m);return o;}
 
 // entrepiso + canto
 woodBox(0,5.0,2.55,2.70,-2.65,2.65);boxW(-.005,.0,2.55,2.70,-2.65,2.65,MX.black);
-// baranda (deja libre el hueco de la escalera vertical z 1.95–2.45)
-for(let z=-2.6;z<=1.9;z+=.75)boxW(.01,.05,2.70,3.72,z-.02,z+.02,M.steel);
-boxW(.0,.06,3.70,3.74,-2.65,1.92,M.steel);[3.05,3.38].forEach(y=>boxW(.015,.045,y,y+.018,-2.65,1.92,M.steel));
+// baranda (deja libre el hueco de la escalera vertical z 1.35–1.81)
+[[-2.65,1.32],[1.84,2.65]].forEach(([za,zb])=>{for(let z=za+.05;z<=zb;z+=.75)boxW(.01,.05,2.70,3.72,z-.02,z+.02,M.steel);boxW(.01,.05,2.70,3.72,zb-.04,zb,M.steel);
+  boxW(.0,.06,3.70,3.74,za,zb,M.steel);[3.05,3.38].forEach(y=>boxW(.015,.045,y,y+.018,za,zb,M.steel));});
 // escalera vertical tipo marinera (75°), rieles de acero negro y peldaños de madera
-{const z0=1.97,z1=2.43,xb=-.72,yt=2.70,len=Math.hypot(-xb,yt),ang=Math.atan2(-xb,yt);
+{const z0=1.35,z1=1.81,xb=-.72,yt=2.70,len=Math.hypot(-xb,yt),ang=Math.atan2(-xb,yt);
  [z0,z1].forEach(z=>{const r=box(.05,len,.035,M.steel,xb/2,yt/2,z);r.rotation.z=-ang;
    box(.035,1.05,.035,M.steel,.02,yt+.5,z);});                      // pasamanos que sigue hasta el entrepiso
  boxW(.0,.04,3.72,3.76,z0-.02,z1+.02,M.steel);
@@ -750,15 +750,26 @@ boxW(-3.55,-2.65,.12,.4,-1.4,.8,MX.cushion1);boxW(-3.5,-2.7,0,.12,-1.35,.75,MX.b
 boxW(-2.85,-2.65,.4,.88,-1.4,.8,MX.cushion1);boxW(-3.55,-2.65,.4,.62,-1.4,-1.22,MX.cushion1);boxW(-3.55,-2.65,.4,.62,.62,.8,MX.cushion1);
 {const a=boxW(-2.95,-2.8,.55,.85,-1.05,-.7,MX.cushion2);a.rotation.x=.15;const b=boxW(-2.95,-2.8,.55,.85,.25,.55,MX.cushion3);b.rotation.x=-.15;}
 boxW(-3.0,-2.7,.53,.56,.1,.6,mat(0xd9cdb8,1));                                              // manta
-// salamandra + caño
-cyl(.28,.28,.62,M.steel,-4.35,.47,1.8,24);cyl(.3,.3,.04,M.steel,-4.35,.8,1.8,24);
-[0,1,2].forEach(i=>{const a=i*2.09;boxW(-4.35+Math.cos(a)*.2-.02,-4.35+Math.cos(a)*.2+.02,0,.16,1.8+Math.sin(a)*.2-.02,1.8+Math.sin(a)*.2+.02,M.steel);});
-boxW(-4.75,-3.95,0,.03,1.4,2.2,MX.stone);                                                   // base piedra
-cyl(.08,.08,4.95,M.steel,-4.35,.82+4.95/2,1.8,16);
-boxW(-4.53,-4.17,5.72,5.76,1.62,1.98,M.steel);
-const fire=new THREE.Mesh(new THREE.BoxGeometry(.02,.22,.26),M.lamp.clone());fire.position.set(-4.64,.45,1.8);house.add(fire);
-// leñero
-woodBox(-4.95,-4.65,0,.6,.9,1.3);for(let i=0;i<8;i++)cyl(.045,.045,.36,mat(0x5a4330,1),-4.8,.08+Math.floor(i/4)*.1,.95+(i%4)*.1,8).rotation.z=Math.PI/2;
+// salamandra entre la escalera y la pared; el caño sube atravesando el entrepiso
+const SX=.2,SZ=2.27;
+boxW(-.35,.65,0,.03,1.95,2.65,MX.stone);                                                     // base piedra
+const shield=boxW(-.35,.75,.03,1.35,2.62,2.65,MX.stone);                                                   // protección de chapa en la pared
+cyl(.25,.25,.6,M.steel,SX,.46,SZ,24);cyl(.27,.27,.04,M.steel,SX,.78,SZ,24);
+[0,1,2].forEach(i=>{const a=i*2.09+.5;boxW(SX+Math.cos(a)*.18-.02,SX+Math.cos(a)*.18+.02,0,.16,SZ+Math.sin(a)*.18-.02,SZ+Math.sin(a)*.18+.02,M.steel);});
+boxW(SX-.22,SX-.2,.3,.62,SZ-.12,SZ+.12,MX.black);
+const fire=new THREE.Mesh(new THREE.BoxGeometry(.02,.2,.2),M.lamp.clone());fire.position.set(SX-.225,.46,SZ);house.add(fire);
+cyl(.075,.075,4.1,M.steel,SX,.8+4.1/2,SZ,16);                                                // caño hasta arriba del techo
+boxW(SX-.14,SX+.14,2.70,2.712,SZ-.14,SZ+.14,MX.black);                                       // collar en el piso del entrepiso
+cyl(.16,.02,.12,M.steel,SX,4.96,SZ,16);
+// leñero al lado
+woodBox(-.9,-.45,0,.55,2.2,2.6);for(let i=0;i<8;i++){const l=cyl(.045,.045,.4,mat(0x5a4330,1),-.675,.08+Math.floor(i/4)*.1,2.26+(i%4)*.1,8);l.rotation.z=Math.PI/2;}
+// sillón de lectura en la esquina del frente (donde estaba la salamandra)
+{const g=new THREE.Group();const add=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);};
+ add(.8,.18,.8,MX.cushion2,0,.33,0);add(.15,.5,.8,MX.cushion2,.33,.6,0);add(.75,.12,.12,M.wood,0,.5,-.4);add(.75,.12,.12,M.wood,0,.5,.4);
+ [[-.33,-.36],[-.33,.36],[.33,-.36],[.33,.36]].forEach(([a,b])=>add(.05,.26,.05,M.wood,a,.13,b));
+ g.position.set(-4.3,0,1.85);g.rotation.y=-2.4;house.add(g);
+ cyl(.015,.015,1.5,MX.black,-4.75,.75,2.4,8);cyl(.12,.15,.04,MX.black,-4.75,.02,2.4,16);
+ const ls=new THREE.Mesh(new THREE.ConeGeometry(.16,.2,20,1,true),M.lamp);ls.position.set(-4.75,1.55,2.4);house.add(ls);}
 // biblioteca baja a lo largo de la pared (donde antes iba la escalera)
 woodBox(-3.6,-1.1,0,.45,2.3,2.65);boxW(-3.6,-1.1,.2,.22,2.3,2.64,MX.black);
 bookRow(-3.5,-2.3,.22,2.47,.2,true);bookRow(-2.0,-1.3,.22,2.47,.2,true);
@@ -891,16 +902,16 @@ const hemi=new THREE.HemisphereLight(0xcfe3ff,0x3b3424,.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 scene.add(sun);scene.add(sun.target);
-const inLights=[[-1.45,2.2,-.65],[.8,2.2,1.2],[3.4,4.4,0],[4.5,1.1,-1.1],[-4.0,1.0,1.6],[-1.5,1.5,-2.2]].map(p=>{const l=new THREE.PointLight(0xffb066,0,11,1.6);l.position.set(...p);scene.add(l);return l;});
+const inLights=[[-1.45,2.2,-.65],[.8,2.2,1.2],[3.4,4.4,0],[4.5,1.1,-1.1],[-.25,.6,2.15],[-1.5,1.5,-2.2]].map(p=>{const l=new THREE.PointLight(0xffb066,0,11,1.6);l.position.set(...p);scene.add(l);return l;});
 
 function setMode(m){
   const day=m==='dia';
   sun.position.set(day?-35:-70,day?48:9,day?28:45);sun.color.set(day?0xfff1dc:0xff9a55);sun.intensity=day?2.6:1.0;
   hemi.intensity=day?.45:.28;hemi.color.set(day?0xcfe3ff:0x7a86b8);
   const sky=day?0xc9dbe2:0x8a6f78;scene.fog=new THREE.Fog(new THREE.Color(sky).convertSRGBToLinear(),day?90:60,day?420:320);skyU.bot.value.set(sky);skyU.top.value.set(day?0x5f93c2:0x2c3050);
-  inLights.forEach((l,i)=>l.intensity=day?(i===4?0:.15):([1.8,1.2,1.4,1.0,1.3,.8][i]));
+  inLights.forEach((l,i)=>l.intensity=day?(i===4?0:.15):([.6,.4,.5,.35,.55,.3][i]));
   M.lamp.emissiveIntensity=day?0:2.5;fire.material.emissiveIntensity=day?.4:3;
-  renderer.toneMappingExposure=day?1.15:1.3;
+  renderer.toneMappingExposure=day?1.15:1.15;
 }
 setMode('dia');
 
@@ -912,7 +923,7 @@ const views={
   altillo:{p:[3.4,4.3,.9],t:[-5,2.2,-.4],cut:false,l:'Interior · desde el entrepiso'},
   corte:{p:[3,10,17],t:[0,2,0],cut:true,l:'Maqueta en corte'},
 };
-function setCut(on){wallB.visible=!on;roofParts[1].forEach(m=>m.visible=!on);}
+function setCut(on){wallB.visible=!on;shield.visible=!on;roofParts[1].forEach(m=>m.visible=!on);}
 let tween=null;
 function goView(k){const v=views[k];setCut(v.cut);document.getElementById('vlabel').textContent=v.l;
   tween={t0:performance.now(),p0:camera.position.clone(),q0:controls.target.clone(),p1:new THREE.Vector3(...v.p),q1:new THREE.Vector3(...v.t)};}
