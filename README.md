@@ -57,7 +57,10 @@ El visor 3D acepta `?view=` y `?mode=` para arrancar directamente en una vista, 
 | `view` | `ext` (exterior ¾, por defecto), `rio`, `cerros`, `living`, `cocina`, `altillo`, `corte` |
 | `mode` | `dia` (por defecto), `tarde` |
 
-Ejemplo: `http://localhost:8000/?view=living&mode=tarde`
+| `hf`, `hb`, `ex` | Medidas del techo a un agua (ver "Exploración: techo a un agua"): altura del frente, altura del contrafrente y borde del entrepiso, en metros. |
+| `cam` | `x,y,z,tx,ty,tz`: posición y objetivo de la cámara a mano, para capturas de detalle. |
+
+Ejemplo: `http://localhost:8000/?view=corte&hf=6&hb=3.4&ex=4.5`
 
 El renderer se crea con `preserveDrawingBuffer:true`, así que el canvas se puede exportar con `toDataURL` (es lo que hace el botón "Descargar imagen").
 
@@ -161,7 +164,24 @@ Para **agregar una vista**: sumar una entrada en `views` y un `<button class="vb
 
 ## 6. Inconsistencias conocidas (leer antes de tocar)
 
-El modelo 3D evolucionó más que los planos y los textos. Hoy **no coinciden** en dos puntos:
+### Exploración: techo a un agua (solo en el modelo 3D)
+
+El visor 3D ya no muestra el techo a dos aguas: explora un **techo a un agua** que baja del frente vidriado hacia el fondo, con tres controles (sliders sobre el visor):
+
+| Control | Variable | Rango | Qué es |
+|---|---|---|---|
+| Altura del frente | `P.hf` | 3,50–7,00 (5,60) | Piso terminado → cara inferior del techo, en el frente. |
+| Altura del contrafrente | `P.hb` | 2,40–6,00 (3,20) | Lo mismo, en el fondo. |
+| Borde del entrepiso | `P.ex` | 2,65–6,75 (5,15) | Posición de la baranda, en coordenada de plano (metros desde el frente). |
+
+- El entrepiso está fijo en **+2,20** (`EP`, con `EPT=0,15` de espesor: quedan 2,05 libres abajo). La planta baja no cambia.
+- Todo lo que depende de esas medidas (muros, techo, entrepiso, baranda, escalera, caño, lámparas, muebles de arriba, figuras de 1,80 m) se arma en `buildDyn()` dentro del grupo `dyn`, y se rearma entero en cada cambio. El resto de la casa es fijo.
+- `buildDyn()` solo puede usar materiales de `M`/`MX` creados antes de la conversión de color (bloque 7).
+- **Planos, textos, KPI y tabla de superficies siguen describiendo la versión a dos aguas** (cumbrera +6,65, entrepiso +2,70). Es una exploración: cuando el autor elija medidas hay que actualizarlos. Los bloques 5 y 9 de la lista de arriba describen la versión anterior en lo que toca a techo, hastiales y `roofParts`.
+
+### Escalera y salamandra
+
+El modelo 3D evolucionó más que los planos y los textos. Además del techo, hoy **no coinciden** en dos puntos:
 
 | Elemento | Modelo 3D (lo más nuevo) | Planos SVG y textos (quedaron viejos) |
 |---|---|---|
