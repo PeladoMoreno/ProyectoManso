@@ -57,7 +57,8 @@ El visor 3D acepta `?view=` y `?mode=` para arrancar directamente en una vista, 
 | `view` | `ext` (exterior ¾, por defecto), `rio`, `cerros`, `living`, `cocina`, `altillo`, `corte` |
 | `mode` | `dia` (por defecto), `tarde` |
 
-| `hf`, `hb`, `ex` | Medidas del techo a un agua (ver "Exploración: techo a un agua"): altura del frente, altura del contrafrente y borde del entrepiso, en metros. |
+| `var` | Variante de techo: `cf` (Caída Contrafrente, por defecto) o `lat` (Caída Lateral). |
+| `hf`, `hb`, `ex` | Medidas de la variante elegida (ver "Exploración: techo a un agua"): las dos alturas del techo y el borde del entrepiso, en metros. |
 | `cam` | `x,y,z,tx,ty,tz`: posición y objetivo de la cámara a mano, para capturas de detalle. |
 
 Ejemplo: `http://localhost:8000/?view=corte&hf=6&hb=3.4&ex=4.5`
@@ -166,18 +167,29 @@ Para **agregar una vista**: sumar una entrada en `views` y un `<button class="vb
 
 ### Exploración: techo a un agua (solo en el modelo 3D)
 
-El visor 3D ya no muestra el techo a dos aguas: explora un **techo a un agua** que baja del frente vidriado hacia el fondo, con tres controles (sliders sobre el visor):
+El visor 3D ya no muestra el techo a dos aguas: explora un **techo a un agua** en **dos variantes**, que se eligen con las pestañas `#vartabs` arriba del visor (un solo visor, una sola escena; la cámara no se mueve al cambiar, para comparar):
 
-| Control | Variable | Rango | Qué es |
+| Variante | Clave (`V`, `?var=`) | Cómo cae el techo | Planta alta |
 |---|---|---|---|
-| Altura del frente | `P.hf` | 3,50–7,00 (5,60) | Piso terminado → cara inferior del techo, en el frente. |
-| Altura del contrafrente | `P.hb` | 2,40–6,00 (3,20) | Lo mismo, en el fondo. |
-| Borde del entrepiso | `P.ex` | 2,65–6,75 (5,15) | Posición de la baranda, en coordenada de plano (metros desde el frente). |
+| **Caída Contrafrente** | `cf` | Del frente vidriado hacia el fondo (en `x`). | Cama al fondo, bajo la parte baja del techo. |
+| **Caída Lateral** | `lat` | De costado (en `z`): del lado cocina (`−z`, alto) al lado escalera (`+z`, bajo). | Reorganizada: escritorio y paso del lado alto, con una ventana apaisada nueva en ese muro; cama con la cabecera contra la pared baja; guardado bajo en el rincón; ventana del contrafrente corrida hacia el lado alto. |
 
+Cada variante tiene tres controles (sliders sobre el visor) y guarda sus propias medidas en `PV.cf` / `PV.lat` (`P` apunta a la activa; valores por defecto en `DEFS`):
+
+| Variable | Rango | En `cf` (por defecto) | En `lat` (por defecto) |
+|---|---|---|---|
+| `P.hf` | 3,50–7,00 | Altura del frente (5,60) | Altura lado cocina (5,60) |
+| `P.hb` | 2,40–6,00 | Altura del contrafrente (3,20) | Altura lado escalera (3,80) |
+| `P.ex` | 2,65–6,75 | Borde del entrepiso (5,15) | Borde del entrepiso (5,15) |
+
+Las alturas van del piso terminado a la cara inferior del techo. `roofY(x)` da esa altura en `cf`, `roofZ(z)` en `lat`, y `roofAt(x,z)` en la variante activa.
+
+- La **planta baja es la misma en las dos variantes**, incluida la escalera marinera. En `lat` la escalera llega al entrepiso por el lado bajo (1,99 m libres con las medidas por defecto); la lectura de resultados lo muestra y avisa si baja de 1,80.
+- `buildDyn()` tiene una rama por variante para la envolvente (muros, frente, contrafrente, techo) y otra para los muebles de arriba; entrepiso, baranda, escalera, caño y lámparas son comunes.
 - El entrepiso está fijo en **+2,20** (`EP`, con `EPT=0,15` de espesor: quedan 2,05 libres abajo). La planta baja no cambia.
 - Todo lo que depende de esas medidas (muros, techo, entrepiso, baranda, escalera, caño, lámparas, muebles de arriba, figuras de 1,80 m) se arma en `buildDyn()` dentro del grupo `dyn`, y se rearma entero en cada cambio. El resto de la casa es fijo.
 - `buildDyn()` solo puede usar materiales de `M`/`MX` creados antes de la conversión de color (bloque 7).
-- **Planos, textos, KPI y tabla de superficies siguen describiendo la versión a dos aguas** (cumbrera +6,65, entrepiso +2,70). Es una exploración: cuando el autor elija medidas hay que actualizarlos. Los bloques 5 y 9 de la lista de arriba describen la versión anterior en lo que toca a techo, hastiales y `roofParts`.
+- **Planos, textos, KPI y tabla de superficies siguen describiendo la versión a dos aguas** (cumbrera +6,65, entrepiso +2,70). Es una exploración: cuando el autor elija variante y medidas hay que actualizarlos. Los bloques 5 y 9 de la lista de arriba describen la versión anterior en lo que toca a techo, hastiales y `roofParts`.
 
 ### Escalera y salamandra
 

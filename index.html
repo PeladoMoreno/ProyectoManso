@@ -139,6 +139,7 @@ section{padding:72px 0;border-top:1px solid var(--line)}
 .tune-r b{display:block;font:700 18px Archivo;font-variant-numeric:tabular-nums}
 .tune-r span{font-size:12px;color:var(--muted)}
 .tune-r .warn b{color:#e8915c}
+.vartabs{margin:14px 0 0}.vartabs button{font-weight:700;padding:10px 18px}
 .tune-n{font-size:13px;color:var(--muted);max-width:820px;margin:12px 0 0}
 
 /* materials */
@@ -248,7 +249,11 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px soli
 <!-- 02 RENDERS -->
 <section id="renders"><div class="wrap">
   <div class="sh"><span class="n">02</span><h2>Renders 3D</h2></div>
-  <p class="sub">Modelo 3D navegable. En esta vuelta explora un techo a un agua: con los tres controles regulás la altura del frente, la del contrafrente y hasta dónde llega el entrepiso. Arrastrá para girar, usá la rueda o pellizcá para hacer zoom, y elegí una vista con los botones.</p>
+  <p class="sub">Modelo 3D navegable con dos variantes de techo a un agua: <b>Caída Contrafrente</b> (baja del frente vidriado hacia el fondo) y <b>Caída Lateral</b> (baja de costado, del lado de la cocina hacia el de la escalera). Elegí la variante y regulá sus medidas con los tres controles. Arrastrá para girar, usá la rueda o pellizcá para hacer zoom, y elegí una vista con los botones.</p>
+  <div class="tabs vartabs" id="vartabs">
+    <button class="on" data-var="cf">Caída Contrafrente</button>
+    <button data-var="lat">Caída Lateral</button>
+  </div>
   <div class="vbar" id="vbar">
     <button class="vbtn on" data-v="ext">Exterior ¾</button>
     <button class="vbtn" data-v="rio">Desde el río</button>
@@ -271,10 +276,10 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px soli
       <div class="vhint">arrastrar · girar &nbsp;|&nbsp; rueda · zoom</div>
     </div>
     <div class="tune" id="tune">
-      <b class="tune-t">Techo a un agua</b>
-      <label class="sl"><span class="top"><span>Altura del frente</span><output id="o-hf"></output></span>
+      <b class="tune-t" id="tune-t">Caída Contrafrente</b>
+      <label class="sl"><span class="top"><span id="l-hf">Altura del frente</span><output id="o-hf"></output></span>
         <input type="range" id="s-hf" step="0.05" value="5.6"></label>
-      <label class="sl"><span class="top"><span>Altura del contrafrente</span><output id="o-hb"></output></span>
+      <label class="sl"><span class="top"><span id="l-hb">Altura del contrafrente</span><output id="o-hb"></output></span>
         <input type="range" id="s-hb" step="0.05" value="3.2"></label>
       <label class="sl"><span class="top"><span>Borde del entrepiso</span><output id="o-ex"></output></span>
         <input type="range" id="s-ex" step="0.05" value="5.15"></label>
@@ -282,7 +287,7 @@ footer{padding:40px 0 60px;color:var(--muted);font-size:13px;border-top:1px soli
     </div>
   </div>
   <div class="tune-r" id="tune-r"></div>
-  <p class="tune-n">Las alturas del frente y del contrafrente van del piso terminado a la cara inferior del techo. El borde del entrepiso (la baranda) se mide desde el frente vidriado. El entrepiso queda fijo en +2,20 y la planta baja no cambia. La línea naranja sobre el entrepiso marca dónde la altura libre baja de 1,80 m. Los planos de la sección siguiente todavía muestran la versión a dos aguas.</p>
+  <p class="tune-n" id="tune-n">Las alturas del frente y del contrafrente van del piso terminado a la cara inferior del techo. El borde del entrepiso (la baranda) se mide desde el frente vidriado. El entrepiso queda fijo en +2,20 y la planta baja no cambia. La línea naranja sobre el entrepiso marca dónde la altura libre baja de 1,80 m. Los planos de la sección siguiente todavía muestran la versión a dos aguas.</p>
 </div></section>
 
 <!-- 03 PLANOS -->
@@ -638,16 +643,23 @@ function woodBox(x0,x1,y0,y1,z0,z1,parent){const w=x1-x0,h=y1-y0,d=z1-z0,m=boxW(
 
 const house=new THREE.Group();scene.add(house);cur=house;
 
-/* ---------- medidas regulables: techo a un agua + entrepiso ----------
-   hf / hb = altura de la cara inferior del techo sobre el piso terminado, en el frente (lado río) y en el contrafrente.
-   ex      = borde del entrepiso (baranda) en coordenada de plano: metros desde la cara exterior del frente.
-   También se pueden pasar por URL: ?hf=5.6&hb=3.2&ex=5.15 */
+/* ---------- medidas regulables: dos variantes de techo a un agua + entrepiso ----------
+   Variante 'cf'  (Caída Contrafrente): el techo baja del frente vidriado hacia el fondo.
+       hf / hb = altura de la cara inferior del techo sobre el piso terminado, en el frente (lado río) y en el contrafrente.
+   Variante 'lat' (Caída Lateral): el techo baja de costado, del lado cocina (−z) al lado escalera (+z).
+       hf / hb = lo mismo, pero sobre la cara exterior del muro del lado cocina y del lado escalera.
+   ex = borde del entrepiso (baranda) en coordenada de plano: metros desde la cara exterior del frente.
+   Cada variante guarda sus medidas. Por URL: ?var=lat&hf=5.6&hb=3.8&ex=5.15 (hf, hb y ex se aplican a la variante elegida) */
 const qs=new URLSearchParams(location.search);
-const LIM={hf:[3.5,7],hb:[2.4,6],ex:[2.65,6.75]}, DEF={hf:5.6,hb:3.2,ex:5.15}, P=Object.assign({},DEF);
+const LIM={hf:[3.5,7],hb:[2.4,6],ex:[2.65,6.75]}, DEFS={cf:{hf:5.6,hb:3.2,ex:5.15},lat:{hf:5.6,hb:3.8,ex:5.15}};
+const PV={cf:Object.assign({},DEFS.cf),lat:Object.assign({},DEFS.lat)};
+let V=qs.get('var')==='lat'?'lat':'cf', P=PV[V];
 Object.keys(LIM).forEach(k=>{const v=parseFloat(qs.get(k));if(isFinite(v))P[k]=Math.min(LIM[k][1],Math.max(LIM[k][0],v));});
 const EP=2.20, EPT=.15;                                             // nivel de piso del entrepiso (fijo) y espesor del entrepiso
 const X0=-5.15, XI=5.0;                                             // cara exterior del frente y cara interior del fondo
-const roofY=x=>P.hf+(P.hb-P.hf)*(x-X0)/LEN;                         // altura de la cara inferior del techo en x
+const roofY=x=>P.hf+(P.hb-P.hf)*(x-X0)/LEN;                         // 'cf': altura de la cara inferior del techo en x
+const roofZ=z=>P.hf+(P.hb-P.hf)*(z+2.8)/WID;                        // 'lat': altura de la cara inferior del techo en z
+const roofAt=(x,z)=>V==='lat'?roofZ(z):roofY(x);                    // cualquiera de las dos variantes
 
 /* ---------- muros (dos capas: chapa afuera, madera adentro) ---------- */
 function shapeFrom(pts,holes){const s=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));(holes||[]).forEach(h=>s.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1])))));return s;}
@@ -827,36 +839,75 @@ function buildDyn(){
   dyn.traverse(o=>{if(o.geometry)o.geometry.dispose();});
   while(dyn.children.length)dyn.remove(dyn.children[0]);
   const s0=seed;seed=4242;cur=dyn;                                  // semilla fija: nada "baila" al mover los controles
-  const ex=P.ex-5.15, sl=(P.hb-P.hf)/LEN, ang=Math.atan(sl), ca=Math.cos(ang), sa=Math.sin(ang), hw=2.799;
+  const lat=V==='lat', T=.2, ex=P.ex-5.15, sl=(P.hb-P.hf)/LEN, ang=Math.atan(sl), ca=Math.cos(ang), sa=Math.sin(ang), hw=2.799;
 
-  // muros largos: trapecio que acompaña la pendiente
-  const side=[[0,0],[LEN,0],[LEN,P.hb],[0,P.hf]];
-  const wallA=wall(side,winA.map(w=>rectPts(...w)),true);wallA.position.set(-5.15,0,-2.8);winA.forEach(w=>rectWin(wallA,...w));
-  const wallB=wall(side,winB.map(w=>rectPts(...w)),false);wallB.position.set(-5.15,0,2.65);winB.forEach(w=>rectWin(wallB,...w));
-  D.wallB=wallB;
-  // frente vidriado de piso a techo (coord. locales s = −z), con travesaño a la altura del entrepiso
-  const fh=Math.max(P.hf,roofY(-5.0))+.02, gt=P.hf-.22, gh=rectPts(-2.4,2.4,.05,gt);
-  const front=wall(rectPts(-hw,hw,0,fh),[gh],true);front.rotation.y=Math.PI/2;front.position.set(-5.15,0,0);
-  [[-2.4,.05,2.4,.05],[-2.4,gt,2.4,gt],[-2.4,.05,-2.4,gt],[2.4,.05,2.4,gt],[-1.2,.05,-1.2,gt],[0,.05,0,gt],[1.2,.05,1.2,gt],[-2.4,EP,2.4,EP]].forEach(b=>bar(front,...b));
-  if(gt-EP>2.4)bar(front,-2.4,(EP+gt)/2,2.4,(EP+gt)/2);
-  glassShape(front,gh);
-  {const h=new THREE.Mesh(new THREE.BoxGeometry(.04,.35,.06),M.steel);h.position.set(1.32,1.05,-.03);front.add(h);}
-  // contrafrente: ventana apaisada sobre el entrepiso, solo si entra
-  const bh=Math.max(P.hb,roofY(5.0))+.02, bw0=EP+.55, bw1=Math.min(P.hb-.3,EP+1.45), bwin=bw1-bw0>=.35;
-  const back=wall(rectPts(-hw,hw,0,bh),bwin?[rectPts(-.8,.8,bw0,bw1)]:[],false);back.rotation.y=Math.PI/2;back.position.set(5.0,0,0);
-  if(bwin)rectWin(back,-.8,.8,bw0,bw1);
+  // ----- Caída Lateral: el techo baja en z, del lado cocina (−z, alto) al lado escalera (+z, bajo) -----
+  const slz=(P.hb-P.hf)/WID, angz=Math.atan(slz), caz=Math.cos(angz), saz=Math.sin(angz);
+  if(lat){
+    // muros largos: rectángulos de distinta altura; el alto (cocina) suma una ventana apaisada para el entrepiso
+    const hA=Math.max(P.hf,roofZ(-2.65))+.02, hB=Math.max(P.hb,roofZ(2.65))+.02;
+    const uw=[6.9,9.5,EP+.85,Math.min(EP+1.85,P.hf-.35)], wA=uw[3]-uw[2]>=.4?winA.concat([uw]):winA;
+    const wallA=wall(rectPts(0,LEN,0,hA),wA.map(w=>rectPts(...w)),true);wallA.position.set(-5.15,0,-2.8);wA.forEach(w=>rectWin(wallA,...w));
+    const wallB=wall(rectPts(0,LEN,0,hB),winB.map(w=>rectPts(...w)),false);wallB.position.set(-5.15,0,2.65);winB.forEach(w=>rectWin(wallB,...w));
+    D.wallB=wallB;
+    // frente y contrafrente: trapecios (coord. locales s = −z, así que el lado alto queda en s positivo)
+    const trap=[[-hw,0],[hw,0],[hw,roofZ(-hw)+.02],[-hw,roofZ(hw)+.02]];
+    const g=s=>roofZ(-s)-.22;                                        // borde superior del vidrio: acompaña la pendiente
+    const span=y=>{let a=-2.4,b=2.4;if(Math.abs(slz)<1e-6)return g(0)>=y+.3?[a,b]:null;const sy=2.8-(y+.52-P.hf)/slz;   // tramo donde entra un travesaño a la altura y
+      if(slz<0)a=Math.max(a,sy);else b=Math.min(b,sy);return b-a>.5?[a,b]:null;};
+    const gh=[[-2.4,.05],[2.4,.05],[2.4,g(2.4)],[-2.4,g(-2.4)]];
+    const front=wall(trap,[gh],true);front.rotation.y=Math.PI/2;front.position.set(-5.15,0,0);
+    [[-2.4,.05,2.4,.05],[-2.4,g(-2.4),2.4,g(2.4)],[-2.4,.05,-2.4,g(-2.4)],[2.4,.05,2.4,g(2.4)],[-1.2,.05,-1.2,g(-1.2)],[0,.05,0,g(0)],[1.2,.05,1.2,g(1.2)]].forEach(b=>bar(front,...b));
+    const gmax=Math.max(g(-2.4),g(2.4));
+    [EP].concat(gmax-EP>2.4?[(EP+gmax)/2]:[]).forEach(y=>{const sp=span(y);if(sp)bar(front,sp[0],y,sp[1],y);});
+    glassShape(front,gh);
+    {const h=new THREE.Mesh(new THREE.BoxGeometry(.04,.35,.06),M.steel);h.position.set(1.32,1.05,-.03);front.add(h);}
+    // contrafrente: ventana sobre el entrepiso, corrida hacia el lado alto
+    const bw0=EP+.55, bw1=Math.min(Math.min(g(.6),g(2.2))-.1,EP+1.75), bwin=bw1-bw0>=.35;
+    const back=wall(trap,bwin?[rectPts(.6,2.2,bw0,bw1)]:[],false);back.rotation.y=Math.PI/2;back.position.set(5.0,0,0);
+    if(bwin)rectWin(back,.6,2.2,bw0,bw1);
+    // techo: una sola agua de costado, en dos mitades (la vista en corte oculta la de +z)
+    const xa=X0-.8, xb=5.15+.3, Lx=xb-xa, wz=3.1;
+    D.roof={};
+    [1,-1].forEach(sg=>{
+      const rg=new THREE.BoxGeometry(Lx,T,wz/caz);setUV(rg,(x,y,z)=>[x+Lx/2,z]);        // acanalado en el sentido de la pendiente
+      const roof=new THREE.Mesh(rg,M.roof);roof.rotation.x=-angz;roof.position.set((xa+xb)/2,roofZ(sg*wz/2)+caz*T/2,sg*wz/2-saz*T/2);
+      const lg=new THREE.BoxGeometry(10,.02,2.65/caz);setUV(lg,(x,y,z)=>[x+5,z+sg*1.325]); // machimbre del cielorraso
+      const lin=new THREE.Mesh(lg,M.wood);lin.rotation.x=-angz;lin.position.set(0,roofZ(sg*1.325)-caz*.011,sg*1.325+saz*.011);
+      [roof,lin].forEach(m=>{m.castShadow=m.receiveShadow=true;dyn.add(m);});
+      D.roof[sg]=[roof,lin];
+    });
+  }else{
+  // ----- Caída Contrafrente: el techo baja en x, del frente al fondo -----
+    // muros largos: trapecio que acompaña la pendiente
+    const side=[[0,0],[LEN,0],[LEN,P.hb],[0,P.hf]];
+    const wallA=wall(side,winA.map(w=>rectPts(...w)),true);wallA.position.set(-5.15,0,-2.8);winA.forEach(w=>rectWin(wallA,...w));
+    const wallB=wall(side,winB.map(w=>rectPts(...w)),false);wallB.position.set(-5.15,0,2.65);winB.forEach(w=>rectWin(wallB,...w));
+    D.wallB=wallB;
+    // frente vidriado de piso a techo (coord. locales s = −z), con travesaño a la altura del entrepiso
+    const fh=Math.max(P.hf,roofY(-5.0))+.02, gt=P.hf-.22, gh=rectPts(-2.4,2.4,.05,gt);
+    const front=wall(rectPts(-hw,hw,0,fh),[gh],true);front.rotation.y=Math.PI/2;front.position.set(-5.15,0,0);
+    [[-2.4,.05,2.4,.05],[-2.4,gt,2.4,gt],[-2.4,.05,-2.4,gt],[2.4,.05,2.4,gt],[-1.2,.05,-1.2,gt],[0,.05,0,gt],[1.2,.05,1.2,gt],[-2.4,EP,2.4,EP]].forEach(b=>bar(front,...b));
+    if(gt-EP>2.4)bar(front,-2.4,(EP+gt)/2,2.4,(EP+gt)/2);
+    glassShape(front,gh);
+    {const h=new THREE.Mesh(new THREE.BoxGeometry(.04,.35,.06),M.steel);h.position.set(1.32,1.05,-.03);front.add(h);}
+    // contrafrente: ventana apaisada sobre el entrepiso, solo si entra
+    const bh=Math.max(P.hb,roofY(5.0))+.02, bw0=EP+.55, bw1=Math.min(P.hb-.3,EP+1.45), bwin=bw1-bw0>=.35;
+    const back=wall(rectPts(-hw,hw,0,bh),bwin?[rectPts(-.8,.8,bw0,bw1)]:[],false);back.rotation.y=Math.PI/2;back.position.set(5.0,0,0);
+    if(bwin)rectWin(back,-.8,.8,bw0,bw1);
 
-  // techo: una sola agua del frente al fondo, en dos mitades (la vista en corte oculta la de +z)
-  const T=.2, xa=X0-.8, xb=5.15+.3, xm=(xa+xb)/2, Ls=(xb-xa)/ca, wz=3.1, Li=10/ca;
-  D.roof={};
-  [1,-1].forEach(sg=>{
-    const rg=new THREE.BoxGeometry(Ls,T,wz);setUV(rg,(x,y,z)=>[z+sg*wz/2,x]);          // acanalado en el sentido de la pendiente
-    const roof=new THREE.Mesh(rg,M.roof);roof.rotation.z=ang;roof.position.set(xm-sa*T/2,roofY(xm)+ca*T/2,sg*wz/2);
-    const lg=new THREE.BoxGeometry(Li,.02,2.65);setUV(lg,(x,y,z)=>[x,z+sg*1.325]);        // machimbre del cielorraso
-    const lin=new THREE.Mesh(lg,M.wood);lin.rotation.z=ang;lin.position.set(sa*.011,roofY(0)-ca*.011,sg*1.325);
-    [roof,lin].forEach(m=>{m.castShadow=m.receiveShadow=true;dyn.add(m);});
-    D.roof[sg]=[roof,lin];
-  });
+    // techo: una sola agua del frente al fondo, en dos mitades (la vista en corte oculta la de +z)
+    const xa=X0-.8, xb=5.15+.3, xm=(xa+xb)/2, Ls=(xb-xa)/ca, wz=3.1, Li=10/ca;
+    D.roof={};
+    [1,-1].forEach(sg=>{
+      const rg=new THREE.BoxGeometry(Ls,T,wz);setUV(rg,(x,y,z)=>[z+sg*wz/2,x]);          // acanalado en el sentido de la pendiente
+      const roof=new THREE.Mesh(rg,M.roof);roof.rotation.z=ang;roof.position.set(xm-sa*T/2,roofY(xm)+ca*T/2,sg*wz/2);
+      const lg=new THREE.BoxGeometry(Li,.02,2.65);setUV(lg,(x,y,z)=>[x,z+sg*1.325]);        // machimbre del cielorraso
+      const lin=new THREE.Mesh(lg,M.wood);lin.rotation.z=ang;lin.position.set(sa*.011,roofY(0)-ca*.011,sg*1.325);
+      [roof,lin].forEach(m=>{m.castShadow=m.receiveShadow=true;dyn.add(m);});
+      D.roof[sg]=[roof,lin];
+    });
+  }
 
   // entrepiso + canto; si retrocede, el baño queda con su propia tapa
   woodBox(ex,XI,EP-EPT,EP,-2.65,2.65);boxW(ex-.005,ex,EP-EPT,EP,-2.65,2.65,MX.black);
@@ -872,46 +923,83 @@ function buildDyn(){
    for(let i=1;i<=7;i++){const y=i*.275,x=ex+dx*(1-y/EP);const rg=cyl(.02,.02,z1-z0,M.wood,x,y,(z0+z1)/2,10);rg.rotation.x=Math.PI/2;}
    boxW(ex+dx-.04,ex+dx+.06,0,.012,z0-.04,z1+.04,MX.black);}
   // caño de la salamandra hasta arriba del techo; collar si atraviesa el entrepiso
-  {const top=roofY(SX)+T+.6;cyl(.075,.075,top-.8,M.steel,SX,(top+.8)/2,SZ,16);cyl(.16,.02,.12,M.steel,SX,top+.06,SZ,16);
+  {const top=roofAt(SX,SZ)+T/Math.cos(lat?angz:ang)+.6;cyl(.075,.075,top-.8,M.steel,SX,(top+.8)/2,SZ,16);cyl(.16,.02,.12,M.steel,SX,top+.06,SZ,16);
    if(SX-.14>=ex)boxW(SX-.14,SX+.14,EP,EP+.012,SZ-.14,SZ+.14,MX.black);}
   // lámparas del comedor: cuelgan del techo, o del entrepiso si quedan debajo
-  [[-1.75,-.65],[-1.15,-.65]].forEach(([x,z])=>{const under=x>ex,top=under?EP-EPT:roofY(x),sy=under?1.75:2.1;
+  [[-1.75,-.65],[-1.15,-.65]].forEach(([x,z])=>{const under=x>ex,top=under?EP-EPT:roofAt(x,z),sy=under?1.75:2.1;
     cyl(.004,.004,top-sy-.08,M.steel,x,(top+sy+.08)/2,z,4);
     const sh=new THREE.Mesh(new THREE.ConeGeometry(.17,.2,24,1,true),M.lamp);sh.position.set(x,sy,z);dyn.add(sh);});
   kShelf.visible=ex>-.6;
 
-  // dormitorio del entrepiso
-  const hBed=roofY(4.95)-EP;                                         // los muebles del fondo solo aparecen si entran bajo el techo
-  if(hBed>.6){woodBox(3.0,4.95,EP,EP+.22,-.95,.65);boxW(3.0,4.88,EP+.22,EP+.4,-.93,.63,M.linen);boxW(3.0,4.1,EP+.4,EP+.43,-.97,.67,MX.cushion3);
-    pillow(4.45,4.85,EP+.4,-.88,-.2,M.linen);pillow(4.45,4.85,EP+.4,-.12,.56,M.linen);woodBox(4.55,5.0,EP,EP+.4,-1.45,-1.0);}
-  if(hBed>.95)plant(4.78,EP+.4,-1.22,.7);
-  if(ex<=1.05){boxW(1.15,3.15,EP,EP+.2,1.7,2.55,M.linen);boxW(1.15,2.3,EP+.2,EP+.23,1.68,2.57,M.blanket);pillow(2.75,3.1,EP+.2,1.8,2.45,M.linen);}
-  if(ex<=1.2)boxW(1.3,2.8,EP,EP+.01,-.6,.6,MX.wool);
+  let R;                                                              // datos para la lectura de resultados
+  if(lat){
+    // ----- planta alta de la Caída Lateral: se vive del lado alto (cocina) y se duerme contra el lado bajo (escalera) -----
+    const hz=z=>roofZ(z)-EP;                                           // altura libre sobre el entrepiso en z
+    if(hz(2.62)>.65){                                                  // cama con la cabecera contra la pared baja
+      woodBox(2.7,4.3,EP,EP+.22,.6,2.6);boxW(2.72,4.28,EP+.22,EP+.4,.65,2.58,M.linen);boxW(2.68,4.32,EP+.4,EP+.43,.6,1.75,MX.cushion3);
+      pillow(2.8,3.45,EP+.4,2.12,2.52,M.linen);pillow(3.55,4.2,EP+.4,2.12,2.52,M.linen);
+      woodBox(2.7,4.3,EP,EP+Math.min(.85,hz(2.65)-.05),2.6,2.65);     // respaldo
+      woodBox(2.25,2.65,EP,EP+.4,2.2,2.62);woodBox(4.35,4.75,EP,EP+.4,2.2,2.62);   // mesas de luz
+      if(hz(2.4)>.95)plant(4.55,EP+.4,2.42,.7);
+    }
+    {const x0=Math.max(.6,ex+.35);                                     // guardado bajo en el rincón sin altura, entre la escalera y la cama
+     if(2.1-x0>.6&&hz(2.65)>.6){woodBox(x0,2.1,EP,EP+.5,2.3,2.65);boxW(x0,2.1,EP+.24,EP+.26,2.3,2.64,MX.black);
+       if(hz(2.47)>.85)bookRow(x0+.1,x0+.75,EP+.5,2.47,.2,true);}}
+    if(hz(-2.05)>1.5){                                                 // escritorio bajo la ventana alta, con silla y lámpara
+      woodBox(2.3,3.9,EP+.72,EP+.76,-2.65,-2.05);[[2.35,-2.1],[3.85,-2.1],[2.35,-2.6],[3.85,-2.6]].forEach(([x,z])=>boxW(x-.02,x+.02,EP,EP+.72,z-.02,z+.02,M.steel));
+      woodBox(2.9,3.3,EP+.44,EP+.47,-1.95,-1.57);woodBox(2.9,3.3,EP+.47,EP+.85,-1.6,-1.57);
+      [[2.93,-1.92],[3.27,-1.92],[2.93,-1.6],[3.27,-1.6]].forEach(([x,z])=>boxW(x-.015,x+.015,EP,EP+.44,z-.015,z+.015,M.steel));
+      cyl(.06,.07,.02,MX.black,3.7,EP+.77,-2.45,12);cyl(.01,.01,.3,MX.black,3.7,EP+.92,-2.45,6);
+      const sh=new THREE.Mesh(new THREE.ConeGeometry(.1,.13,20,1,true),M.lamp);sh.position.set(3.7,EP+1.1,-2.45);dyn.add(sh);
+      bookRow(2.4,2.8,EP+.76,-2.5,.18,true);
+    }
+    if(ex<=1.0)boxW(1.5,4.4,EP,EP+.01,-1.5,.35,MX.wool);               // alfombra en la zona de paso y estar
+    // tramo (en z) donde la altura libre supera 1,80 m
+    let a18=-2.65,b18=2.65,z18=null;
+    if(Math.abs(slz)>1e-6){z18=-2.8+(EP+1.8-P.hf)/slz;if(slz<0)b18=Math.min(b18,z18);else a18=Math.max(a18,z18);}
+    else if(hz(0)<1.799)b18=a18;
+    const w18=Math.max(0,b18-a18);
+    const refs=new THREE.Group();dyn.add(refs);refs.visible=refsOn;D.refs=refs;cur=refs;
+    figure(-5.9,0,2.1);figure(-3.35,0,1.5);figure(ex+.5,EP,-2.15);
+    if(z18!==null&&z18>-2.62&&z18<2.62)boxW(ex,XI,EP,EP+.014,z18-.02,z18+.02,MX.mark);
+    R={lat:true,sl:slz,ang:angz,ex,hStair:hz(1.58),hLow:hz(2.65),a18:w18*(XI-ex)};
+  }else{
+    // dormitorio del entrepiso
+    const hBed=roofY(4.95)-EP;                                         // los muebles del fondo solo aparecen si entran bajo el techo
+    if(hBed>.6){woodBox(3.0,4.95,EP,EP+.22,-.95,.65);boxW(3.0,4.88,EP+.22,EP+.4,-.93,.63,M.linen);boxW(3.0,4.1,EP+.4,EP+.43,-.97,.67,MX.cushion3);
+      pillow(4.45,4.85,EP+.4,-.88,-.2,M.linen);pillow(4.45,4.85,EP+.4,-.12,.56,M.linen);woodBox(4.55,5.0,EP,EP+.4,-1.45,-1.0);}
+    if(hBed>.95)plant(4.78,EP+.4,-1.22,.7);
+    if(ex<=1.05){boxW(1.15,3.15,EP,EP+.2,1.7,2.55,M.linen);boxW(1.15,2.3,EP+.2,EP+.23,1.68,2.57,M.blanket);pillow(2.75,3.1,EP+.2,1.8,2.45,M.linen);}
+    if(ex<=1.2)boxW(1.3,2.8,EP,EP+.01,-.6,.6,MX.wool);
 
-  // altura libre sobre el entrepiso y tramo donde supera 1,80 m
-  const hEdge=roofY(ex)-EP, hBack=roofY(XI)-EP;let a18=ex,b18=XI,x18=null;
-  if(Math.abs(sl)>1e-6){x18=X0+(EP+1.8-P.hf)/sl;if(sl<0)b18=Math.min(b18,x18);else a18=Math.max(a18,x18);}
-  else if(hEdge<1.8)b18=a18;
-  const d18=Math.max(0,b18-a18);
-  // referencias: figuras de 1,80 m (deck, living, entrepiso) y línea naranja donde la altura libre baja de 1,80
-  const refs=new THREE.Group();dyn.add(refs);refs.visible=refsOn;D.refs=refs;cur=refs;
-  figure(-5.9,0,2.1);figure(-3.35,0,1.5);figure(ex+.5,EP,-1.3);
-  if(x18!==null&&x18>ex+.03&&x18<XI-.03)boxW(x18-.02,x18+.02,EP,EP+.014,-2.65,2.65,MX.mark);
+    // altura libre sobre el entrepiso y tramo donde supera 1,80 m
+    const hEdge=roofY(ex)-EP, hBack=roofY(XI)-EP;let a18=ex,b18=XI,x18=null;
+    if(Math.abs(sl)>1e-6){x18=X0+(EP+1.8-P.hf)/sl;if(sl<0)b18=Math.min(b18,x18);else a18=Math.max(a18,x18);}
+    else if(hEdge<1.8)b18=a18;
+    const d18=Math.max(0,b18-a18);
+    // referencias: figuras de 1,80 m (deck, living, entrepiso) y línea naranja donde la altura libre baja de 1,80
+    const refs=new THREE.Group();dyn.add(refs);refs.visible=refsOn;D.refs=refs;cur=refs;
+    figure(-5.9,0,2.1);figure(-3.35,0,1.5);figure(ex+.5,EP,-1.3);
+    if(x18!==null&&x18>ex+.03&&x18<XI-.03)boxW(x18-.02,x18+.02,EP,EP+.014,-2.65,2.65,MX.mark);
+    R={sl,ang,ex,hEdge,hBack,a18:d18*5.3};
+  }
 
   cur=house;seed=s0;
-  if(mezzLight)mezzLight.position.y=Math.min(EP+1.7,roofY(3.4)-.3);
+  if(mezzLight)mezzLight.position.y=Math.min(EP+1.7,roofAt(3.4,0)-.3);
   setCut(cutOn);
-  readout({sl,ang,ex,hEdge,hBack,d18});
+  readout(R);
 }
 function setCut(on){cutOn=on;D.wallB.visible=!on;shield.visible=!on;D.roof[1].forEach(m=>m.visible=!on);}
 function readout(r){
   const dep=XI-r.ex, f1=n=>n.toFixed(1).replace('.',','), cell=(v,l,w)=>`<div${w?' class="warn"':''}><b>${v}</b><span>${l}</span></div>`;
   document.getElementById('tune-r').innerHTML=
-    cell(f1(Math.abs(r.ang)*180/Math.PI)+'° · '+Math.round(Math.abs(r.sl)*100)+' %','Pendiente del techo'+(r.sl>0?' (cae hacia el frente)':''))+
+    cell(f1(Math.abs(r.ang)*180/Math.PI)+'° · '+Math.round(Math.abs(r.sl)*100)+' %','Pendiente del techo'+(r.lat?(r.sl>0?' (cae hacia la cocina)':''):(r.sl>0?' (cae hacia el frente)':'')))+
     cell(f2(dep)+' × 5,30 m','Entrepiso · '+f1(dep*5.3)+' m²')+
-    cell(f2(r.hEdge)+' m','Altura libre en la baranda',r.hEdge<1.8)+
-    cell(f2(r.hBack)+' m','Altura libre al fondo',r.hBack<1.2)+
-    cell(f1(r.d18*5.3)+' m²','Con más de 1,80 m de altura',r.d18<.01);
+    (r.lat?cell(f2(r.hStair)+' m','Altura libre al llegar por la escalera',r.hStair<1.799)+
+           cell(f2(r.hLow)+' m','Altura libre en la pared baja',r.hLow<1.2)
+          :cell(f2(r.hEdge)+' m','Altura libre en la baranda',r.hEdge<1.8)+
+           cell(f2(r.hBack)+' m','Altura libre al fondo',r.hBack<1.2))+
+    cell(f1(r.a18)+' m²','Con más de 1,80 m de altura',r.a18<.05);
 }
 buildDyn();
 
@@ -1053,7 +1141,7 @@ const sun=new THREE.DirectionalLight(0xfff1dc,2.2);sun.castShadow=true;sun.shado
 Object.assign(sun.shadow.camera,{left:-35,right:35,top:35,bottom:-35,near:1,far:200});sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;
 scene.add(sun);scene.add(sun.target);
 const inLights=[[-1.45,1.9,-.65],[.8,1.8,1.2],[3.4,3.6,0],[4.5,1.1,-1.1],[-.25,.6,2.15],[-1.5,1.5,-2.2]].map(p=>{const l=new THREE.PointLight(0xffb066,0,11,1.6);l.position.set(...p);scene.add(l);return l;});
-mezzLight=inLights[2];mezzLight.position.y=Math.min(EP+1.7,roofY(3.4)-.3);     // la luz del entrepiso queda siempre bajo el techo
+mezzLight=inLights[2];mezzLight.position.y=Math.min(EP+1.7,roofAt(3.4,0)-.3);     // la luz del entrepiso queda siempre bajo el techo
 
 function setMode(m){
   const day=m==='dia';
@@ -1072,7 +1160,7 @@ const views={
   rio:{p:[-27,2.2,4],t:[0,3.0,0],cut:false,l:'Desde el río'},
   living:{p:[-4.6,1.6,.9],t:[1.2,2.4,-.6],cut:false,l:'Interior · living doble altura'},
   // desde el entrepiso: la cámara se ubica detrás de la baranda, a la altura de los ojos o lo que deje el techo
-  altillo:()=>{const x=P.ex-5.15+1.6;return{p:[x,Math.min(EP+1.6,roofY(x)-.2),.9],t:[-5,1.8,-.4],cut:false,l:'Interior · desde el entrepiso'};},
+  altillo:()=>{const x=P.ex-5.15+1.6,z=V==='lat'?-.3:.9;return{p:[x,Math.min(EP+1.6,roofAt(x,z)-.2),z],t:[-5,1.8,V==='lat'?.2:-.4],cut:false,l:'Interior · desde el entrepiso'};},
   corte:{p:[3,10,17],t:[0,2,0],cut:true,l:'Maqueta en corte'},
 };
 const getView=k=>typeof views[k]==='function'?views[k]():views[k];
@@ -1085,7 +1173,7 @@ views.cocina={p:[-3.4,1.75,-1.0],t:[-1.3,1.05,-2.45],cut:false,l:'Interior · co
 
 document.querySelectorAll('#vbar [data-v]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vbar [data-v]').forEach(x=>x.classList.toggle('on',x===b));goView(b.dataset.v);});
 document.querySelectorAll('#vbar [data-m]').forEach(b=>b.onclick=()=>{document.querySelectorAll('#vbar [data-m]').forEach(x=>x.classList.toggle('on',x===b));setMode(b.dataset.m);});
-document.getElementById('snap').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='rio-manso-render.png';a.href=renderer.domElement.toDataURL('image/png');a.click();};
+document.getElementById('snap').onclick=()=>{renderer.render(scene,camera);const a=document.createElement('a');a.download='rio-manso-'+(V==='lat'?'caida-lateral':'caida-contrafrente')+'.png';a.href=renderer.domElement.toDataURL('image/png');a.click();};
 
 /* ---------- controles de medidas ---------- */
 let dirty=false;
@@ -1094,7 +1182,17 @@ const syncUI=()=>Object.keys(sliders).forEach(k=>{sliders[k].value=P[k];$('o-'+k
 Object.keys(sliders).forEach(k=>{sliders[k].min=LIM[k][0];sliders[k].max=LIM[k][1];
   sliders[k].oninput=()=>{P[k]=+sliders[k].value;$('o-'+k).textContent=f2(P[k])+' m';dirty=true;};});   // el modelo se rearma en el próximo cuadro
 syncUI();
-$('t-reset').onclick=()=>{Object.assign(P,DEF);syncUI();dirty=true;};
+$('t-reset').onclick=()=>{Object.assign(P,DEFS[V]);syncUI();dirty=true;};
+// selector de variante: cada una conserva sus medidas; la cámara no se mueve, para poder comparar
+const VTXT={
+  cf:{t:'Caída Contrafrente',hf:'Altura del frente',hb:'Altura del contrafrente',
+      n:'Caída Contrafrente: el techo baja del frente vidriado hacia el fondo. Las alturas del frente y del contrafrente van del piso terminado a la cara inferior del techo. El borde del entrepiso (la baranda) se mide desde el frente vidriado. El entrepiso queda fijo en +2,20 y la planta baja no cambia. La línea naranja sobre el entrepiso marca dónde la altura libre baja de 1,80 m. Los planos de la sección siguiente todavía muestran la versión a dos aguas.'},
+  lat:{t:'Caída Lateral',hf:'Altura lado cocina',hb:'Altura lado escalera',
+      n:'Caída Lateral: el techo baja de costado, del lado de la cocina (alto) hacia el de la escalera (bajo). Las dos alturas van del piso terminado a la cara inferior del techo, sobre cada muro largo. La planta baja es la misma; arriba, el entrepiso se reorganiza: escritorio y paso del lado alto, con una ventana apaisada nueva, y la cama con la cabecera contra la pared baja, con guardado bajo en el rincón. La escalera sigue en su lugar y llega del lado bajo: mirá la altura libre al llegar. La línea naranja marca dónde la altura libre baja de 1,80 m. Los planos de la sección siguiente todavía muestran la versión a dos aguas.'}};
+function setVar(v){V=v;P=PV[v];const x=VTXT[v];$('tune-t').textContent=x.t;$('l-hf').textContent=x.hf;$('l-hb').textContent=x.hb;$('tune-n').textContent=x.n;
+  document.querySelectorAll('#vartabs [data-var]').forEach(b=>b.classList.toggle('on',b.dataset.var===v));syncUI();dirty=true;}
+document.querySelectorAll('#vartabs [data-var]').forEach(b=>b.onclick=()=>setVar(b.dataset.var));
+setVar(V);
 $('t-refs').onclick=e=>{refsOn=!refsOn;D.refs.visible=refsOn;e.currentTarget.classList.toggle('on',refsOn);};
 $('t-tune').onclick=e=>{const on=$('tune').hidden;$('tune').hidden=!on;e.currentTarget.classList.toggle('on',on);};
 
